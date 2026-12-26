@@ -312,6 +312,14 @@ def run_doctor(force_refresh: bool = False) -> dict[str, Any]:
         },
     ]
 
+    gsc_adc = Path(
+        os.environ.get(
+            "GOOGLE_STACK_GSC_CONFIG",
+            str(Path.home() / ".config" / "google-stack-hub" / "gsc-gcloud"),
+        )
+    ) / "application_default_credentials.json"
+    gsc_ready = gsc_adc.exists()
+
     auth_checks = [
         {
             "id": "agy-auth",
@@ -320,10 +328,10 @@ def run_doctor(force_refresh: bool = False) -> dict[str, Any]:
             "fix": "Run `agy` to authenticate with Google AI subscription",
         },
         {
-            "id": "gcloud-auth",
-            "label": "Google Cloud (`gcloud`) Auth",
-            "ready": gcloud_authed,
-            "fix": "Run `gcloud auth login && gcloud config set project <PROJECT_ID>`",
+            "id": "gsc-auth",
+            "label": "Google Search Console (`google-stack gsc`)",
+            "ready": gsc_ready,
+            "fix": "Run `google-stack gsc login --account your@gmail.com`",
         },
         {
             "id": "gws-auth",

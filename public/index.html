@@ -744,11 +744,12 @@
     </section>
 
     <nav class="tabs" aria-label="Workspace views">
-      <button class="tab-btn active" data-tab="cadence" type="button">1. Daily &amp; Weekly Cadence (12)</button>
-      <button class="tab-btn" data-tab="oss" type="button">2. Google AI OSS Scout</button>
-      <button class="tab-btn" data-tab="notebooklm" type="button">3. NotebookLM Repo Packer</button>
-      <button class="tab-btn" data-tab="colab" type="button">4. Colab GPU Notebook Forge</button>
-      <button class="tab-btn" data-tab="directory" type="button">5. 31 Official Google AI Repos</button>
+      <button class="tab-btn active" data-tab="cadence" type="button">1. Daily &amp; Weekly Cadence (13)</button>
+      <button class="tab-btn" data-tab="gsc" type="button">2. Search Console SEO</button>
+      <button class="tab-btn" data-tab="oss" type="button">3. Google AI OSS Scout</button>
+      <button class="tab-btn" data-tab="notebooklm" type="button">4. NotebookLM Repo Packer</button>
+      <button class="tab-btn" data-tab="colab" type="button">5. Colab GPU Notebook Forge</button>
+      <button class="tab-btn" data-tab="directory" type="button">6. 31 Official Google AI Repos</button>
     </nav>
 
     <!-- Tab 1: Cadence -->
@@ -756,7 +757,7 @@
       <div class="section-head">
         <h2>Subscription Cadence Matrix</h2>
         <div class="top-actions">
-          <button class="btn-sm btn-ghost filter-btn" data-filter="all" type="button">All (12)</button>
+          <button class="btn-sm btn-ghost filter-btn" data-filter="all" type="button">All (13)</button>
           <button class="btn-sm btn-ghost filter-btn" data-filter="daily" type="button">Daily</button>
           <button class="btn-sm btn-ghost filter-btn" data-filter="weekly" type="button">Weekly</button>
         </div>
@@ -771,7 +772,38 @@
       </div>
     </section>
 
-    <!-- Tab 2: OSS Scout -->
+    <!-- Tab 2: Search Console SEO -->
+    <section id="tab-gsc" class="panel">
+      <div class="split-2">
+        <div class="card">
+          <div class="section-head">
+            <h2>Google Search Console Properties &amp; Audit</h2>
+            <button id="gscRefreshBtn" class="btn-sm" type="button">Load Properties</button>
+          </div>
+          <div id="gscStatusBox" class="output-box" style="margin-bottom:12px">Click "Load Properties" to check Search Console OAuth status and list verified sites.</div>
+          <div class="form-row">
+            <select id="gscSiteSelect" aria-label="Verified Search Console property">
+              <option value="">Select a verified Search Console property...</option>
+            </select>
+            <button id="gscAuditBtn" class="btn-sm" type="button">Run 28-Day SEO Audit</button>
+          </div>
+          <div id="gscAuditBox" class="output-box">Run an audit to see top clicks, impressions, striking-distance keywords (pos 4-20), and sitemap warnings.</div>
+        </div>
+        <div class="card">
+          <div class="section-head"><h2>Live URL Index Inspection</h2></div>
+          <p class="hero-copy">Query Google Search Console URL Inspection API to verify Googlebot indexing verdict, canonical URL, and crawl status.</p>
+          <div class="form-row">
+            <input id="gscInspectUrl" type="text" placeholder="https://yourdomain.com/page-to-inspect" aria-label="URL to inspect" />
+            <button id="gscInspectBtn" class="btn-sm" type="button">Inspect URL</button>
+          </div>
+          <div id="gscInspectBox" class="output-box">CLI setup: google-stack gsc login --account your@gmail.com
+Then:      google-stack gsc sites
+           google-stack gsc audit sc-domain:yourdomain.com</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: OSS Scout -->
     <section id="tab-oss" class="panel">
       <div class="card">
         <div class="section-head">
@@ -1211,6 +1243,59 @@
     document.getElementById("scoutOssBtn").addEventListener("click", scoutOss);
     document.getElementById("packLocalBtn").addEventListener("click", packLocalRepo);
     document.getElementById("genColabBtn").addEventListener("click", generateColab);
+
+    async function loadGsc() {
+      const box = document.getElementById("gscStatusBox");
+      const sel = document.getElementById("gscSiteSelect");
+      if (!apiMode) {
+        box.textContent = "Run `google-stack serve` locally and authenticate with `google-stack gsc login` to query live Search Console data.";
+        return;
+      }
+      box.textContent = "Checking Search Console OAuth status...";
+      const st = await fetch("/api/gsc/status").then(r => r.json());
+      if (!st.authenticated || !st.has_webmasters_scope) {
+        box.textContent = `Not authenticated for Search Console.\nNext step: ${st.next_step || "google-stack gsc login"}`;
+        return;
+      }
+      box.textContent = `Connected as ${st.email} (quota project: ${st.quota_project_id || "unset"}). Loading verified sites...`;
+      const sr = await fetch("/api/gsc/sites").then(r => r.json());
+      if (!sr.ok) {
+        box.textContent = `Search Console error: ${sr.error}`;
+        return;
+      }
+      box.textContent = `Connected as ${st.email} — ${sr.count} verified properties loaded.`;
+      sel.innerHTML = sr.sites.map(s => `<option value="${esc(s.siteUrl)}">${esc(s.siteUrl)} (${esc(s.permissionLevel)})</option>`).join("") || '<option value="">No verified properties found</option>';
+    }
+
+    async function runGscAudit() {
+      const site = document.getElementById("gscSiteSelect").value;
+      const box = document.getElementById("gscAuditBox");
+      if (!site) { box.textContent = "Load and select a verified Search Console property first."; return; }
+      box.textContent = `Running 28-day Search Console audit for ${site}...`;
+      const data = await fetch(`/api/gsc/audit?site=${encodeURIComponent(site)}&days=28`).then(r => r.json());
+      if (!data.ok) { box.textContent = `Audit error: ${data.error}`; return; }
+      const recs = (data.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join("\n") || "No urgent issues flagged.";
+      const topQ = (data.top_queries || []).slice(0, 8).map(q => `  ${String(q.clicks).padStart(4)} clicks | ${String(q.impressions).padStart(5)} impr | pos ${q.position} | ${q.key}`).join("\n") || "  (no query rows)";
+      box.textContent = `Property: ${data.siteUrl} (28d)\nClicks: ${data.totals.clicks} | Impressions: ${data.totals.impressions} | Sitemaps: ${data.totals.sitemaps}\n\nPrioritized Fixes:\n${recs}\n\nTop Queries:\n${topQ}`;
+    }
+
+    async function inspectGscUrl() {
+      const site = document.getElementById("gscSiteSelect").value;
+      const url = document.getElementById("gscInspectUrl").value.trim();
+      const box = document.getElementById("gscInspectBox");
+      if (!site || !url) { box.textContent = "Select a verified property and enter a full URL to inspect."; return; }
+      box.textContent = `Inspecting ${url} via Google Search Console...`;
+      const r = await fetch("/api/gsc/inspect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ site_url: site, inspection_url: url })
+      }).then(res => res.json());
+      box.textContent = r.ok ? JSON.stringify(r, null, 2) : `Inspection error: ${r.error}`;
+    }
+
+    document.getElementById("gscRefreshBtn").addEventListener("click", loadGsc);
+    document.getElementById("gscAuditBtn").addEventListener("click", runGscAudit);
+    document.getElementById("gscInspectBtn").addEventListener("click", inspectGscUrl);
     document.getElementById("repoSearch").addEventListener("input", (e) => renderRepos(e.target.value));
     document.getElementById("copySolBtn").addEventListener("click", async (e) => {
       try {

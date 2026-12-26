@@ -9,6 +9,14 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import __version__
+from .gsc import (
+    gsc_inspect_url,
+    gsc_list_sitemaps,
+    gsc_list_sites,
+    gsc_search_analytics,
+    gsc_site_audit,
+    gsc_status,
+)
 from .engine import (
     StackStore,
     build_daily_brief,
@@ -64,6 +72,20 @@ def make_handler(store: StackStore):
                 return self._send_json(scout_google_oss(store, limit=limit, force_refresh=refresh))
             if path == "/api/catalog":
                 return self._send_json(get_catalog())
+            if path == "/api/gsc/status":
+                return self._send_json(gsc_status())
+            if path == "/api/gsc/sites":
+                try:
+                    return self._send_json({"ok": True, **gsc_list_sites()})
+                except Exception as exc:
+                    return self._send_json({"ok": False, "error": str(exc)}, status=400)
+            if path == "/api/gsc/audit":
+                site_url = qs.get("site", [""])[0]
+                days = int(qs.get("days", ["28"])[0])
+                try:
+                    return self._send_json({"ok": True, **gsc_site_audit(site_url, days=days)})
+                except Exception as exc:
+                    return self._send_json({"ok": False, "error": str(exc)}, status=400)
 
             # Serve static files from public/
             rel = "index.html" if path in ("/", "") else path.lstrip("/")
@@ -101,6 +123,12 @@ def make_handler(store: StackStore):
                     return self._send_json({"ok": True, **res})
                 if path == "/api/colab-template":
                     res = generate_colab_notebook(preset_id=str(body.get("preset", "embeddinggemma2-index")))
+                    return self._send_json({"ok": True, **res})
+                if path == "/api/gsc/inspect":
+                    res = gsc_inspect_url(
+                        site_url=str(body.get("site_url", "")),
+                        inspection_url=str(body.get("inspection_url", "")),
+                    )
                     return self._send_json({"ok": True, **res})
                 return self._send_json({"error": "Unknown API endpoint"}, status=404)
             except Exception as exc:

@@ -8,6 +8,7 @@ Daily & weekly command center, zero-dependency Python CLI, local web workstation
 - **NotebookLM Repo Packer (`google-stack notebooklm-pack <repo>`)**: Compiles any local repository into a clean, secret-scrubbed Markdown bundle ready to drop into [NotebookLM](https://notebooklm.google.com/) for architecture reviews and Audio Overviews.
 - **Google Colab GPU Notebook Forge (`google-stack colab-template <preset>`)**: Generates runnable `nbformat 4.5` `.ipynb` notebooks (`embeddinggemma2-index`, `gemma-eval`, `vr-asset-pipeline`, `audio-synth-batch`) for `colab` CLI and `colab-mcp`.
 - **Google AI OSS Issue Scout (`google-stack oss-scout`)**: Queries live open issues across `google/adk-python`, `google-gemini/gemini-cli`, `google-gemini/cookbook`, `genkit-ai/genkit`, and `google/adk-js`.
+- **Google Search Console CLI & MCP (`google-stack gsc`)**: Isolated OAuth login (`~/.config/google-stack-hub/gsc-gcloud`) to list verified properties, query 28-day clicks/impressions/CTR/position, identify striking-distance SEO keywords (positions 4–20), audit sitemaps, and run URL Inspection API checks.
 - **31 Official Google AI Repo Catalog (`google-stack catalog`)**: Searchable directory of Google's official CLIs, ADK frameworks, GenAI SDKs, cookbooks, and edge runtimes.
 
 ## Quick Start

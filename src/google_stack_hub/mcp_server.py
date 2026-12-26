@@ -7,6 +7,14 @@ import sys
 from typing import Any
 
 from . import __version__
+from .gsc import (
+    gsc_inspect_url,
+    gsc_list_sitemaps,
+    gsc_list_sites,
+    gsc_search_analytics,
+    gsc_site_audit,
+    gsc_status,
+)
 from .engine import (
     StackStore,
     build_daily_brief,
@@ -86,8 +94,56 @@ TOOLS = [
     },
     {
         "name": "google_stack_catalog",
-        "description": "Return the full structured catalog of 12 Google subscription pillars, 31 official Google AI repos, and Colab templates.",
+        "description": "Return the full structured catalog of 13 Google subscription pillars, 31 official Google AI repos, and Colab templates.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "gsc_status",
+        "description": "Check Google Search Console OAuth readiness, active email, webmasters scope, and quota project.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "gsc_sites",
+        "description": "List all verified Google Search Console properties for the authenticated account.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "gsc_analytics",
+        "description": "Query Google Search Console clicks, impressions, CTR, average position, and striking-distance SEO wins by query or page.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "site_url": {"type": "string", "description": "Verified Search Console property (e.g. sc-domain:nullai.tech or https://nullai.tech/)."},
+                "days": {"type": "integer", "description": "Lookback window in days (default 28)."},
+                "dimension": {"type": "string", "enum": ["query", "page"], "description": "Group by query or page."},
+                "row_limit": {"type": "integer", "description": "Max rows (default 25)."},
+            },
+            "required": ["site_url"],
+        },
+    },
+    {
+        "name": "gsc_inspect_url",
+        "description": "Inspect live Googlebot indexing, canonical URL, and mobile usability for a URL via Search Console URL Inspection API.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "site_url": {"type": "string", "description": "Verified Search Console property URL."},
+                "inspection_url": {"type": "string", "description": "Full page URL to inspect."},
+            },
+            "required": ["site_url", "inspection_url"],
+        },
+    },
+    {
+        "name": "gsc_site_audit",
+        "description": "Run a prioritized SEO enhancement audit combining top queries, striking-distance keywords, low-CTR pages, and sitemaps.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "site_url": {"type": "string", "description": "Verified Search Console property URL."},
+                "days": {"type": "integer", "description": "Lookback window in days (default 28)."},
+            },
+            "required": ["site_url"],
+        },
     },
 ]
 
@@ -119,6 +175,27 @@ def _handle_tool_call(store: StackStore, name: str, args: dict[str, Any]) -> Any
         return {k: v for k, v in res.items() if k != "notebook_json"}
     if name == "google_stack_catalog":
         return get_catalog()
+    if name == "gsc_status":
+        return gsc_status()
+    if name == "gsc_sites":
+        return gsc_list_sites()
+    if name == "gsc_analytics":
+        return gsc_search_analytics(
+            site_url=str(args["site_url"]),
+            days=int(args.get("days", 28)),
+            dimension=str(args.get("dimension", "query")),
+            row_limit=int(args.get("row_limit", 25)),
+        )
+    if name == "gsc_inspect_url":
+        return gsc_inspect_url(
+            site_url=str(args["site_url"]),
+            inspection_url=str(args["inspection_url"]),
+        )
+    if name == "gsc_site_audit":
+        return gsc_site_audit(
+            site_url=str(args["site_url"]),
+            days=int(args.get("days", 28)),
+        )
     raise ValueError(f"Unknown MCP tool: {name}")
 
 

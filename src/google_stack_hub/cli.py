@@ -16,6 +16,16 @@ from .engine import (
     run_doctor,
     scout_google_oss,
 )
+from .gsc import (
+    gsc_inspect_url,
+    gsc_list_sitemaps,
+    gsc_list_sites,
+    gsc_login,
+    gsc_search_analytics,
+    gsc_site_audit,
+    gsc_status,
+    gsc_submit_sitemap,
+)
 from .mcp_server import run_mcp_stdio
 from .server import run_server
 
@@ -61,11 +71,65 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("mcp", help="Run JSON-RPC 2.0 stdio MCP server")
 
+    p_gsc = sub.add_parser("gsc", help="Google Search Console CLI (sites, queries, pages, sitemaps, inspect, audit)")
+    gsc_sub = p_gsc.add_subparsers(dest="gsc_cmd")
+    gsc_sub.add_parser("status", help="Check Search Console auth status and quota project")
+    p_gsc_login = gsc_sub.add_parser("login", help="Authenticate Google Search Console via official OAuth flow")
+    p_gsc_login.add_argument("--account", default="", help="Google account email hint")
+    p_gsc_login.add_argument("--project", default="", help="Optional GCP project ID for free Search Console API")
+    p_gsc_login.add_argument("--no-browser", action="store_true", help="Print OAuth URL instead of launching browser")
+    gsc_sub.add_parser("sites", help="List verified Search Console properties")
+    p_gsc_q = gsc_sub.add_parser("queries", help="Top search queries + striking-distance SEO wins")
+    p_gsc_q.add_argument("site_url", help="Verified property URL (e.g. sc-domain:nullai.tech or https://nullai.tech/)")
+    p_gsc_q.add_argument("--days", type=int, default=28)
+    p_gsc_q.add_argument("--limit", type=int, default=25)
+    p_gsc_p = gsc_sub.add_parser("pages", help="Top landing pages by clicks & impressions")
+    p_gsc_p.add_argument("site_url")
+    p_gsc_p.add_argument("--days", type=int, default=28)
+    p_gsc_p.add_argument("--limit", type=int, default=25)
+    p_gsc_sm = gsc_sub.add_parser("sitemaps", help="List submitted sitemaps and errors")
+    p_gsc_sm.add_argument("site_url")
+    p_gsc_sub = gsc_sub.add_parser("submit-sitemap", help="Submit a sitemap URL to Search Console")
+    p_gsc_sub.add_argument("site_url")
+    p_gsc_sub.add_argument("sitemap_url")
+    p_gsc_ins = gsc_sub.add_parser("inspect", help="Inspect Googlebot index status for a page URL")
+    p_gsc_ins.add_argument("site_url")
+    p_gsc_ins.add_argument("page_url")
+    p_gsc_aud = gsc_sub.add_parser("audit", help="Full prioritized SEO enhancement audit for a property")
+    p_gsc_aud.add_argument("site_url")
+    p_gsc_aud.add_argument("--days", type=int, default=28)
+
     args = parser.parse_args(argv)
     store = StackStore()
 
     if args.cmd == "mcp":
         run_mcp_stdio()
+        return 0
+
+    if args.cmd == "gsc":
+        gcmd = getattr(args, "gsc_cmd", None) or "status"
+        if gcmd == "status":
+            data = gsc_status()
+        elif gcmd == "login":
+            data = gsc_login(account=args.account, project_id=args.project, no_browser=args.no_browser)
+        elif gcmd == "sites":
+            data = gsc_list_sites()
+        elif gcmd == "queries":
+            data = gsc_search_analytics(args.site_url, days=args.days, dimension="query", row_limit=args.limit)
+        elif gcmd == "pages":
+            data = gsc_search_analytics(args.site_url, days=args.days, dimension="page", row_limit=args.limit)
+        elif gcmd == "sitemaps":
+            data = gsc_list_sitemaps(args.site_url)
+        elif gcmd == "submit-sitemap":
+            data = gsc_submit_sitemap(args.site_url, args.sitemap_url)
+        elif gcmd == "inspect":
+            data = gsc_inspect_url(args.site_url, args.page_url)
+        elif gcmd == "audit":
+            data = gsc_site_audit(args.site_url, days=args.days)
+        else:
+            p_gsc.print_help()
+            return 0
+        print(json.dumps(data, indent=2))
         return 0
 
     if args.cmd == "serve":

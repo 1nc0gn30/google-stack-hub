@@ -100,6 +100,18 @@ PILLARS = [
         "quick_command": "open https://aistudio.google.com/",
     },
     {
+        "id": "search-console",
+        "name": "Google Search Console (SEO)",
+        "cadence": "weekly",
+        "target_per_week": 2,
+        "category": "Growth & SEO",
+        "url": "https://search.google.com/search-console",
+        "cli": "google-stack gsc",
+        "mcp": "google-stack-hub",
+        "deliverable": "Audit clicks, impressions, striking-distance keywords, sitemaps, and URL indexing.",
+        "quick_command": "google-stack gsc sites",
+    },
+    {
         "id": "gcloud-cloudrun",
         "name": "Google Cloud (gcloud / Cloud Run)",
         "cadence": "weekly",
