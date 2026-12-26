@@ -1,0 +1,121 @@
+"""Local HTTP server + REST API for Google Stack Hub."""
+
+from __future__ import annotations
+
+import json
+import mimetypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from . import __version__
+from .engine import (
+    StackStore,
+    build_daily_brief,
+    generate_colab_notebook,
+    get_catalog,
+    pack_for_notebooklm,
+    run_doctor,
+    scout_google_oss,
+)
+
+PUBLIC_DIR = Path(__file__).resolve().parents[2] / "public"
+
+
+def make_handler(store: StackStore):
+    class HubHandler(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *args) -> None:
+            return
+
+        def _send_json(self, payload: dict, status: int = 200) -> None:
+            raw = json.dumps(payload).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _read_json(self) -> dict:
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            if length <= 0 or length > 2_000_000:
+                return {}
+            raw = self.rfile.read(length)
+            return json.loads(raw.decode("utf-8", errors="ignore"))
+
+        def do_GET(self) -> None:
+            parsed = urlparse(self.path)
+            path = parsed.path
+            qs = parse_qs(parsed.query)
+
+            if path == "/health":
+                return self._send_json({"ok": True, "service": "google-stack-hub", "version": __version__})
+            if path == "/api/doctor":
+                refresh = qs.get("refresh", ["0"])[0] == "1"
+                return self._send_json(run_doctor(force_refresh=refresh))
+            if path == "/api/cadence":
+                return self._send_json(store.get_cadence_snapshot())
+            if path == "/api/brief":
+                include_oss = qs.get("oss", ["1"])[0] != "0"
+                return self._send_json(build_daily_brief(store, include_oss=include_oss))
+            if path == "/api/oss-scout":
+                limit = int(qs.get("limit", ["12"])[0])
+                refresh = qs.get("refresh", ["0"])[0] == "1"
+                return self._send_json(scout_google_oss(store, limit=limit, force_refresh=refresh))
+            if path == "/api/catalog":
+                return self._send_json(get_catalog())
+
+            # Serve static files from public/
+            rel = "index.html" if path in ("/", "") else path.lstrip("/")
+            fp = (PUBLIC_DIR / rel).resolve()
+            if not str(fp).startswith(str(PUBLIC_DIR.resolve())) or not fp.is_file():
+                fp = PUBLIC_DIR / "index.html"
+            if not fp.is_file():
+                return self._send_json({"error": "Not found"}, status=404)
+
+            ctype, _ = mimetypes.guess_type(str(fp))
+            raw = fp.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}; charset=utf-8" if (ctype or "").startswith("text/") or ctype in ("application/javascript", "application/json", "application/xml") else (ctype or "application/octet-stream"))
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_POST(self) -> None:
+            parsed = urlparse(self.path)
+            path = parsed.path
+            try:
+                body = self._read_json()
+                if path == "/api/log":
+                    res = store.log_usage(
+                        tool_id=str(body.get("tool_id", "")),
+                        note=str(body.get("note", "")),
+                        artifact_ref=str(body.get("artifact_ref", "")),
+                    )
+                    return self._send_json({"ok": True, "entry": res, "cadence": store.get_cadence_snapshot()})
+                if path == "/api/notebooklm-pack":
+                    res = pack_for_notebooklm(
+                        repo_path=str(body.get("repo_path", ".")),
+                        max_kb=int(body.get("max_kb", 400)),
+                    )
+                    return self._send_json({"ok": True, **res})
+                if path == "/api/colab-template":
+                    res = generate_colab_notebook(preset_id=str(body.get("preset", "embeddinggemma2-index")))
+                    return self._send_json({"ok": True, **res})
+                return self._send_json({"error": "Unknown API endpoint"}, status=404)
+            except Exception as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, status=400)
+
+    return HubHandler
+
+
+def run_server(host: str = "127.0.0.1", port: int = 8194) -> None:
+    store = StackStore()
+    srv = ThreadingHTTPServer((host, port), make_handler(store))
+    print(f"[google-stack-hub] Listening on http://{host}:{port}", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()

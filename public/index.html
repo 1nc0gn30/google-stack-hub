@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Stack Hub — Daily &amp; Weekly Google AI Subscription Cockpit</title>
+  <meta name="description" content="Open-access daily and weekly command center for Google AI tools: Antigravity, Colab GPU/TPU, Workspace CLI, Jules, NotebookLM bundler, Cloud SDK, and live Google AI OSS issue scout." />
+  <meta property="og:title" content="Google Stack Hub — Daily &amp; Weekly Google AI Subscription Cockpit" />
+  <meta property="og:description" content="Track daily and weekly Google AI utilization, pack repositories for NotebookLM, generate Colab GPU notebooks, and scout open issues across official Google AI repositories." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://github.com/1nc0gn30/google-stack-hub" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/1nc0gn30/google-stack-hub/main/public/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@1nc0gn30" />
+  <meta name="twitter:creator" content="@1nc0gn30" />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/1nc0gn30/google-stack-hub/main/public/og-card.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Google Stack Hub",
+        "url": "https://github.com/1nc0gn30/google-stack-hub",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS, Windows, Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "creator": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "affiliation": "Neal Frazier Tech"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does Google Stack Hub do?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Stack Hub audits local Google CLIs and MCP servers, tracks daily and weekly subscription utilization in SQLite or browser storage, packs clean Markdown bundles for NotebookLM, generates runnable Colab GPU .ipynb notebooks, and scouts live open issues across official Google AI open-source repositories."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it store or upload any private credentials or tokens?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All diagnostics run locally on loopback 127.0.0.1, never print OAuth tokens or API keys, and the NotebookLM packer automatically scrubs secret patterns before writing Markdown."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Google Stack Hub free to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It is 100% free and open-access with zero paywalls, with an optional Buy Us a Coffee link for voluntary support."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #08090d;
+      --surface: #11131b;
+      --surface-2: #171a25;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(231, 192, 111, 0.34);
+      --text: #f3f1ec;
+      --muted: #9a9fb2;
+      --gold: #e7c06f;
+      --gold-soft: rgba(231, 192, 111, 0.14);
+      --g-blue: #4285f4;
+      --g-red: #ea4335;
+      --g-yellow: #fbbc05;
+      --g-green: #34a853;
+      --radius: 16px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --surface-2: #efeae0;
+      --border: rgba(20, 22, 28, 0.11);
+      --border-strong: rgba(142, 101, 24, 0.38);
+      --text: #15171e;
+      --muted: #565c6e;
+      --gold: #8e6518;
+      --gold-soft: rgba(142, 101, 24, 0.1);
+      --shadow: 0 12px 32px rgba(20, 22, 28, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(620px 340px at 12% 0%, rgba(66, 133, 244, 0.11), transparent 70%),
+        radial-gradient(540px 320px at 88% 8%, rgba(231, 192, 111, 0.10), transparent 70%);
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 56px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .spectrum-mark {
+      display: grid;
+      grid-template-columns: repeat(2, 9px);
+      gap: 4px;
+      padding: 8px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .spectrum-mark span {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: block;
+    }
+
+    .brand h1 {
+      font-family: "Syne", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      min-height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .pill.accent {
+      background: var(--gold-soft);
+      border-color: var(--border-strong);
+      color: var(--gold);
+    }
+
+    .mode-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 168, 83, 0.35);
+      background: rgba(52, 168, 83, 0.12);
+      color: #5cd67d;
+    }
+
+    html[data-theme="light"] .mode-badge {
+      color: #166534;
+      background: rgba(52, 168, 83, 0.12);
+    }
+
+    /* Hero KPI Bento */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .hero-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      line-height: 1.12;
+      margin: 0 0 10px;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-copy {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0 0 14px;
+      max-width: 56ch;
+    }
+
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .kpi-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      min-width: 108px;
+    }
+
+    .kpi-chip .val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.15rem;
+      font-weight: 600;
+      display: block;
+    }
+
+    .kpi-chip .lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 144px;
+      height: 144px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      width: 144px;
+      height: 144px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .ring-center strong {
+      font-family: "Syne", sans-serif;
+      font-size: 1.75rem;
+      display: block;
+      line-height: 1;
+    }
+
+    .ring-center span {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Doctor panel */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      font-family: "Syne", sans-serif;
+      font-size: 1.05rem;
+      margin: 0;
+    }
+
+    .doctor-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .doc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      min-width: 0;
+    }
+
+    .doc-item code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .status-ok { background: rgba(52, 168, 83, 0.16); color: #5cd67d; }
+    .status-warn { background: rgba(251, 188, 5, 0.18); color: #fbbc05; }
+    .status-miss { background: rgba(234, 67, 53, 0.16); color: #ff7b72; }
+
+    html[data-theme="light"] .status-ok { color: #166534; }
+    html[data-theme="light"] .status-warn { color: #854d0e; }
+    html[data-theme="light"] .status-miss { color: #991b1b; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 10px 16px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--border-strong);
+      color: var(--gold);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Pillars grid */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pillar-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pillar-top h3 {
+      font-size: 0.96rem;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .cadence-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.67rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--gold);
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .pillar-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--g-blue), var(--gold), var(--g-green));
+      transition: width 0.25s ease;
+    }
+
+    .cmd-line {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pillar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-ghost {
+      border-color: var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* Two-column utility layouts */
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.88rem;
+    }
+
+    textarea {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .issue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .issue-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .issue-item a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .issue-item a:hover { color: var(--gold); }
+
+    .issue-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .repo-card {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      display: block;
+    }
+
+    .repo-card:hover { border-color: var(--border-strong); }
+
+    .repo-card strong {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .repo-card span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .output-box {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer a { color: var(--gold); text-decoration: none; }
+
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .pillars-grid, .repo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .shell { padding: 12px 12px 44px; }
+      .hero-card { flex-direction: column; align-items: flex-start; }
+      .pillars-grid, .repo-grid, .split-2, .doctor-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="spectrum-mark" aria-hidden="true">
+          <span style="background:var(--g-blue)"></span>
+          <span style="background:var(--g-red)"></span>
+          <span style="background:var(--g-yellow)"></span>
+          <span style="background:var(--g-green)"></span>
+        </div>
+        <div>
+          <h1>Google Stack Hub <span style="font-weight:500;color:var(--gold);font-size:0.78rem">v1.0</span></h1>
+          <div class="sub">Daily &amp; Weekly Google AI Subscription Cockpit + MCP Server</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="runtimeMode" class="mode-badge">Connecting...</span>
+        <button id="themeToggle" class="pill" type="button">Light Mode</button>
+        <a class="pill accent" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener">☕ Buy Us a Coffee</a>
+      </div>
+    </header>
+
+    <section class="hero-grid">
+      <div class="card hero-card">
+        <div>
+          <div class="eyebrow">Active Subscription Execution Loop</div>
+          <h2 class="hero-title">Put every Google AI tool to work every day &amp; every week.</h2>
+          <p class="hero-copy">
+            Track real sessions across Antigravity, Colab GPUs, Google Workspace, Jules, NotebookLM, Flow/Veo, Cloud Run, and upstream Google AI open-source contributions.
+          </p>
+          <div class="kpi-strip">
+            <div class="kpi-chip"><span id="kpiSessions" class="val">0</span><span class="lbl">7d Sessions</span></div>
+            <div class="kpi-chip"><span id="kpiStreak" class="val">0d</span><span class="lbl">Daily Streak</span></div>
+            <div class="kpi-chip"><span id="kpiOnTrack" class="val">0/12</span><span class="lbl">Pillars Hit</span></div>
+            <div class="kpi-chip"><span id="kpiClis" class="val">--</span><span class="lbl">Local CLIs</span></div>
+          </div>
+        </div>
+        <div class="ring-wrap" aria-label="Weekly utilization score">
+          <svg viewBox="0 0 120 120" role="img" aria-label="Weekly utilization dial">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(150,155,175,0.2)" stroke-width="10" />
+            <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#e7c06f" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+          </svg>
+          <div class="ring-center">
+            <strong id="kpiScore">0%</strong>
+            <span>7d Score</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Local CLI, Auth &amp; MCP Doctor</h2>
+          <button id="refreshDoctorBtn" class="btn-sm btn-ghost" type="button">Re-Check</button>
+        </div>
+        <div id="doctorGrid" class="doctor-list"></div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Workspace views">
+      <button class="tab-btn active" data-tab="cadence" type="button">1. Daily &amp; Weekly Cadence (12)</button>
+      <button class="tab-btn" data-tab="oss" type="button">2. Google AI OSS Scout</button>
+      <button class="tab-btn" data-tab="notebooklm" type="button">3. NotebookLM Repo Packer</button>
+      <button class="tab-btn" data-tab="colab" type="button">4. Colab GPU Notebook Forge</button>
+      <button class="tab-btn" data-tab="directory" type="button">5. 31 Official Google AI Repos</button>
+    </nav>
+
+    <!-- Tab 1: Cadence -->
+    <section id="tab-cadence" class="panel active">
+      <div class="section-head">
+        <h2>Subscription Cadence Matrix</h2>
+        <div class="top-actions">
+          <button class="btn-sm btn-ghost filter-btn" data-filter="all" type="button">All (12)</button>
+          <button class="btn-sm btn-ghost filter-btn" data-filter="daily" type="button">Daily</button>
+          <button class="btn-sm btn-ghost filter-btn" data-filter="weekly" type="button">Weekly</button>
+        </div>
+      </div>
+      <div id="pillarsGrid" class="pillars-grid"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="section-head">
+          <h2>Recent Logged Sessions</h2>
+          <span class="sub" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--muted)">CLI: google-stack log &lt;tool_id&gt; "&lt;deliverable&gt;"</span>
+        </div>
+        <div id="recentLogs" class="output-box">No sessions logged yet. Click "+ Log Session" on any Google tool card above.</div>
+      </div>
+    </section>
+
+    <!-- Tab 2: OSS Scout -->
+    <section id="tab-oss" class="panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>Live Google AI Open-Source Contribution Scout</h2>
+          <button id="scoutOssBtn" class="btn-sm" type="button">Scout Live GitHub Issues</button>
+        </div>
+        <p class="hero-copy" style="margin-bottom:14px">
+          Pulls real open issues from <code>google/adk-python</code>, <code>google-gemini/gemini-cli</code>, <code>google-gemini/cookbook</code>, <code>genkit-ai/genkit</code>, and <code>google/adk-js</code> so you can contribute 1 high-signal upstream PR every week.
+        </p>
+        <div id="ossList" class="issue-list">
+          <div class="output-box">Click "Scout Live GitHub Issues" to load open issues.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: NotebookLM Packer -->
+    <section id="tab-notebooklm" class="panel">
+      <div class="split-2">
+        <div class="card">
+          <div class="section-head"><h2>Pack Local Repository for NotebookLM</h2></div>
+          <p class="hero-copy">
+            Compiles source docs &amp; code into a single secret-scrubbed Markdown file ready to upload to <a href="https://notebooklm.google.com/" target="_blank" rel="noopener" style="color:var(--gold)">notebooklm.google.com</a> for Audio Overviews and deep architecture reviews.
+          </p>
+          <div class="form-row">
+            <input id="nbRepoPath" type="text" value="." placeholder="Local repository path (e.g. ~/NullAITech/chromaflow-mr-v2)" aria-label="Repository path" />
+          </div>
+          <div class="form-row">
+            <button id="packLocalBtn" class="btn-sm" type="button">Pack Local Repo</button>
+            <label class="btn-sm btn-ghost" style="display:inline-flex;align-items:center;cursor:pointer">
+              Or Pack Browser Files
+              <input id="nbFileInput" type="file" multiple style="display:none" />
+            </label>
+          </div>
+          <div id="nbOutput" class="output-box">Ready. Provide a local repo path (when running locally) or select files directly in the browser.</div>
+        </div>
+        <div class="card">
+          <div class="section-head"><h2>Weekly NotebookLM Workflow</h2></div>
+          <div class="output-box">1. Run: google-stack notebooklm-pack ~/NullAITech/&lt;repo&gt;
+2. Open https://notebooklm.google.com/ and create a weekly notebook.
+3. Upload the generated *-notebooklm-bundle.md file.
+4. Generate an Audio Overview to review architecture debt while mobile.
+5. Log completion: google-stack log notebooklm "Reviewed &lt;repo&gt; architecture"</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Colab Forge -->
+    <section id="tab-colab" class="panel">
+      <div class="split-2">
+        <div class="card">
+          <div class="section-head"><h2>Generate Runnable Colab GPU Notebook (.ipynb)</h2></div>
+          <p class="hero-copy">
+            Create valid <code>nbformat 4.5</code> GPU notebooks ready for <a href="https://colab.research.google.com/" target="_blank" rel="noopener" style="color:var(--gold)">Google Colab</a>, <code>colab</code> CLI, or <code>colab-mcp</code>.
+          </p>
+          <div class="form-row">
+            <select id="colabPreset" aria-label="Colab template preset">
+              <option value="embeddinggemma2-index">EmbeddingGemma 2 Semantic Repo Indexer (T4 / L4 GPU)</option>
+              <option value="gemma-eval">Gemma / Gemini Structured Benchmark Harness (L4 / A100)</option>
+              <option value="vr-asset-pipeline">Quest 3S VR Texture &amp; Normal Map Batch Pipeline (T4 GPU)</option>
+              <option value="audio-synth-batch">Procedural Showreel Foley &amp; -14 LUFS Mastering</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <button id="genColabBtn" class="btn-sm" type="button">Generate &amp; Download .ipynb</button>
+          </div>
+          <div id="colabStatus" class="output-box">Select a preset and generate a ready-to-run Colab notebook.</div>
+        </div>
+        <div class="card">
+          <div class="section-head"><h2>Notebook Preview</h2></div>
+          <div id="colabPreview" class="output-box">Notebook JSON cells will appear here after generation.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: 31 Official Repos -->
+    <section id="tab-directory" class="panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>31 Official Google AI Open-Source Repositories</h2>
+          <input id="repoSearch" type="text" placeholder="Filter by name, SDK, ADK, Gemma, Edge..." style="max-width:300px" aria-label="Filter Google AI repositories" />
+        </div>
+        <div id="repoGrid" class="repo-grid"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Engineered by Neal Frazier Tech (<a href="https://github.com/1nc0gn30/google-stack-hub" target="_blank" rel="noopener">@1nc0gn30</a>) • <a href="https://nullai.tech" target="_blank" rel="noopener">NullAI Platform</a></div>
+      <div>
+        Optional Support:
+        <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener">☕ Buy Us a Coffee</a>
+        •
+        <button id="copySolBtn" class="btn-sm btn-ghost" style="min-height:30px;padding:4px 9px" type="button">Copy SOL Tip</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK_PILLARS = [
+      { id: "antigravity", name: "Antigravity CLI (agy)", cadence: "daily", target_per_week: 5, category: "Build & Ship", url: "https://antigravity.google/", deliverable: "Ship code, architecture plans, and multi-agent workflows.", quick_command: "agy --version" },
+      { id: "nano-banana", name: "Nano Banana (Image Gen)", cadence: "daily", target_per_week: 3, category: "Creative Assets", url: "https://aistudio.google.com/", deliverable: "Generate bespoke app hero art, VR murals, thumbnails, and OG cards.", quick_command: "agy (image-generator subagent)" },
+      { id: "workspace-gws", name: "Google Workspace (gws)", cadence: "daily", target_per_week: 5, category: "Operations", url: "https://workspace.google.com/", deliverable: "Morning Calendar + Gmail triage, Drive backups, and Sheet trackers.", quick_command: "gws gmail users messages list" },
+      { id: "jules", name: "Jules Async Coding Agent", cadence: "daily", target_per_week: 4, category: "Build & Ship", url: "https://jules.google/", deliverable: "Queue background test suites, refactors, and bugfix PRs on GitHub.", quick_command: "open https://jules.google/" },
+      { id: "colab-gpu", name: "Google Colab (GPU / TPU)", cadence: "2-3x-weekly", target_per_week: 3, category: "Compute & ML", url: "https://colab.research.google.com/", deliverable: "Run GPU/TPU evals, EmbeddingGemma 2 indexing, audio/video batch jobs.", quick_command: "colab status" },
+      { id: "notebooklm", name: "NotebookLM Research & Audio", cadence: "weekly", target_per_week: 2, category: "Research & Docs", url: "https://notebooklm.google.com/", deliverable: "Pack repo docs into NotebookLM for architecture Q&A and Audio Overviews.", quick_command: "google-stack notebooklm-pack ." },
+      { id: "flow-veo-lyria", name: "Flow / Veo / Imagen / Lyria", cadence: "weekly", target_per_week: 1, category: "Creative Assets", url: "https://flow.google.com/", deliverable: "Produce 15-30s product launch showreels and bespoke soundtracks.", quick_command: "open https://flow.google.com/" },
+      { id: "ai-studio", name: "Google AI Studio & Interactions API", cadence: "weekly", target_per_week: 2, category: "Prototyping", url: "https://aistudio.google.com/", deliverable: "Prototype long-context Gemini prompts and structured JSON schemas.", quick_command: "open https://aistudio.google.com/" },
+      { id: "gcloud-cloudrun", name: "Google Cloud (gcloud / Cloud Run)", cadence: "weekly", target_per_week: 1, category: "Cloud & Deploy", url: "https://console.cloud.google.com/", deliverable: "Deploy live public APIs, containers, and telemetry endpoints.", quick_command: "gcloud auth list" },
+      { id: "firebase-ai", name: "Firebase & Firebase AI Logic", cadence: "weekly", target_per_week: 1, category: "Cloud & Deploy", url: "https://firebase.google.com/products/firebase-ai-logic", deliverable: "Wire real-time hosting, auth, or mobile/VR cloud sync.", quick_command: "npx -y firebase-tools --version" },
+      { id: "chrome-devtools", name: "Chrome DevTools & Lighthouse", cadence: "weekly", target_per_week: 2, category: "Quality & Perf", url: "https://developer.chrome.com/docs/devtools", deliverable: "Verify zero console errors, Core Web Vitals, and responsive layouts.", quick_command: "google-chrome --version" },
+      { id: "google-oss-pr", name: "Google AI OSS Contributions", cadence: "weekly", target_per_week: 1, category: "Open Source", url: "https://github.com/orgs/google-gemini/repositories", deliverable: "Contribute 1 upstream PR or cookbook recipe to ADK / Gemini / Genkit.", quick_command: "google-stack oss-scout" }
+    ];
+
+    let apiMode = false;
+    let currentCadence = null;
+    let currentFilter = "all";
+    let allRepos = [];
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function getLocalLogs() {
+      try { return JSON.parse(localStorage.getItem("gsh_logs") || "[]"); } catch { return []; }
+    }
+
+    function computeLocalCadence() {
+      const logs = getLocalLogs();
+      const weekAgo = Date.now() - 7 * 86400 * 1000;
+      const wc = {};
+      logs.forEach(l => { if (new Date(l.created_at).getTime() >= weekAgo) wc[l.tool_id] = (wc[l.tool_id] || 0) + 1; });
+      let ratio = 0;
+      const pillars = FALLBACK_PILLARS.map(p => {
+        const runs = wc[p.id] || 0;
+        const pct = Math.min(100, Math.round((runs / p.target_per_week) * 100));
+        ratio += Math.min(1, runs / p.target_per_week);
+        return { ...p, runs_7d: runs, completion_pct: pct, status: runs >= p.target_per_week ? "on-track" : "due-today" };
+      });
+      return {
+        utilization_score: Math.round((ratio / pillars.length) * 100),
+        streak_days: logs.length ? 1 : 0,
+        total_sessions_7d: Object.values(wc).reduce((a, b) => a + b, 0),
+        pillars_on_track: pillars.filter(p => p.status === "on-track").length,
+        pillars_total: pillars.length,
+        pillars,
+        recent_logs: logs.slice(0, 20)
+      };
+    }
+
+    function renderCadence(data) {
+      currentCadence = data;
+      document.getElementById("kpiScore").textContent = `${data.utilization_score}%`;
+      document.getElementById("kpiSessions").textContent = data.total_sessions_7d;
+      document.getElementById("kpiStreak").textContent = `${data.streak_days}d`;
+      document.getElementById("kpiOnTrack").textContent = `${data.pillars_on_track}/${data.pillars_total}`;
+      const offset = 314.16 - (314.16 * Math.min(100, data.utilization_score)) / 100;
+      document.getElementById("ringArc").style.strokeDashoffset = String(offset);
+
+      const grid = document.getElementById("pillarsGrid");
+      const filtered = data.pillars.filter(p => currentFilter === "all" || (currentFilter === "daily" ? p.cadence === "daily" : p.cadence !== "daily"));
+      grid.innerHTML = filtered.map(p => `
+        <article class="pillar-card">
+          <div>
+            <div class="pillar-top">
+              <h3>${esc(p.name)}</h3>
+              <span class="cadence-tag">${esc(p.cadence)}</span>
+            </div>
+            <p class="pillar-desc" style="margin-top:6px">${esc(p.deliverable)}</p>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);margin-bottom:5px;font-family:'JetBrains Mono',monospace">
+              <span>${p.runs_7d}/${p.target_per_week} this week</span>
+              <span>${p.completion_pct}%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${p.completion_pct}%"></div></div>
+          </div>
+          <div class="cmd-line" title="${esc(p.quick_command)}">$ ${esc(p.quick_command)}</div>
+          <div class="pillar-actions">
+            <button class="btn-sm log-btn" data-id="${esc(p.id)}" data-name="${esc(p.name)}" type="button">+ Log Session</button>
+            <a class="btn-sm btn-ghost" href="${esc(p.url)}" target="_blank" rel="noopener">Open Tool</a>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".log-btn").forEach(btn => {
+        btn.addEventListener("click", () => logSession(btn.dataset.id, btn.dataset.name));
+      });
+
+      const logsEl = document.getElementById("recentLogs");
+      if (!data.recent_logs || !data.recent_logs.length) {
+        logsEl.textContent = 'No sessions logged yet. Click "+ Log Session" on any Google tool card above.';
+      } else {
+        logsEl.textContent = data.recent_logs
+          .map(l => `[${(l.created_at || "").slice(0, 16).replace("T", " ")}] ${l.tool_id.padEnd(16)} — ${l.note}`)
+          .join("\n");
+      }
+    }
+
+    async function logSession(toolId, name) {
+      const note = window.prompt(`What did you build or complete with ${name}?`, `Completed ${name} workflow`);
+      if (!note) return;
+      if (apiMode) {
+        const res = await fetch("/api/log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tool_id: toolId, note })
+        });
+        const data = await res.json();
+        if (data.ok) renderCadence(data.cadence);
+      } else {
+        const logs = getLocalLogs();
+        logs.unshift({ tool_id: toolId, note, created_at: new Date().toISOString() });
+        localStorage.setItem("gsh_logs", JSON.stringify(logs.slice(0, 100)));
+        renderCadence(computeLocalCadence());
+      }
+    }
+
+    function renderDoctor(doc) {
+      const grid = document.getElementById("doctorGrid");
+      document.getElementById("kpiClis").textContent = `${doc.summary.clis_installed}/${doc.summary.clis_total}`;
+      const rows = [
+        ...doc.clis.slice(0, 6).map(c => ({
+          label: c.id,
+          cls: c.installed ? "status-ok" : "status-miss",
+          badge: c.installed ? "INSTALLED" : "MISSING",
+          tip: c.installed ? c.version : c.install_hint
+        })),
+        ...doc.auth.slice(0, 4).map(a => ({
+          label: a.id,
+          cls: a.ready ? "status-ok" : "status-warn",
+          badge: a.ready ? "READY" : "LOGIN",
+          tip: a.ready ? a.label : a.fix
+        }))
+      ];
+      grid.innerHTML = rows.map(r => `
+        <div class="doc-item" title="${esc(r.tip)}">
+          <code>${esc(r.label)}</code>
+          <span class="status-dot ${r.cls}">${r.badge}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderRepos(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const list = allRepos.filter(r => !q || (r.repo + " " + r.category + " " + r.desc).toLowerCase().includes(q));
+      document.getElementById("repoGrid").innerHTML = list.map(r => `
+        <a class="repo-card" href="https://github.com/${esc(r.repo)}" target="_blank" rel="noopener">
+          <strong>${esc(r.repo)}</strong>
+          <span>${esc(r.desc)}</span>
+          <span style="margin-top:6px;color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:0.68rem">${esc(r.category)}</span>
+        </a>
+      `).join("");
+    }
+
+    async function scoutOss() {
+      const listEl = document.getElementById("ossList");
+      listEl.innerHTML = '<div class="output-box">Querying GitHub API for live open issues across official Google AI repositories...</div>';
+      try {
+        let issues = [];
+        if (apiMode) {
+          const r = await fetch("/api/oss-scout?limit=12");
+          const data = await r.json();
+          issues = data.issues || [];
+        } else {
+          const repos = ["google/adk-python", "google-gemini/gemini-cli", "google-gemini/cookbook", "genkit-ai/genkit"];
+          for (const repo of repos) {
+            const r = await fetch(`https://api.github.com/repos/${repo}/issues?state=open&per_page=3`);
+            if (r.ok) {
+              const items = await r.json();
+              items.filter(x => !x.pull_request).forEach(x => issues.push({
+                repo, number: x.number, title: x.title, url: x.html_url,
+                labels: (x.labels || []).map(l => l.name).slice(0, 3), comments: x.comments
+              }));
+            }
+          }
+        }
+        if (!issues.length) {
+          listEl.innerHTML = '<div class="output-box">No issues returned (GitHub API may be rate-limited; retry shortly).</div>';
+          return;
+        }
+        listEl.innerHTML = issues.map(i => `
+          <div class="issue-item">
+            <div>
+              <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.repo)}#${i.number} — ${esc(i.title)}</a>
+              <div class="issue-meta">${(i.labels || []).map(esc).join(" · ") || "open issue"} · ${i.comments} comments</div>
+            </div>
+            <a class="btn-sm btn-ghost" href="${esc(i.url)}" target="_blank" rel="noopener">Inspect</a>
+          </div>
+        `).join("");
+      } catch (err) {
+        listEl.innerHTML = `<div class="output-box">OSS scout error: ${esc(err.message)}</div>`;
+      }
+    }
+
+    async function packLocalRepo() {
+      const out = document.getElementById("nbOutput");
+      const repoPath = document.getElementById("nbRepoPath").value.trim() || ".";
+      if (!apiMode) {
+        out.textContent = 'Running in static browser mode. Use the "Or Pack Browser Files" button to bundle files client-side, or run `google-stack serve` locally.';
+        return;
+      }
+      out.textContent = `Packing ${repoPath} into a secret-scrubbed NotebookLM Markdown bundle...`;
+      const r = await fetch("/api/notebooklm-pack", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ repo_path: repoPath, max_kb: 400 })
+      });
+      const data = await r.json();
+      out.textContent = data.ok
+        ? `Packed ${data.files_packed} files (${data.size_kb} KB)\nSaved to: ${data.output_path}\nNext: ${data.next_step}`
+        : `Error: ${data.error}`;
+    }
+
+    function downloadText(filename, text, mime = "text/plain") {
+      const blob = new Blob([text], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById("nbFileInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const parts = [`# NotebookLM Browser Bundle (${files.length} files)\n`];
+      for (const f of files.slice(0, 40)) {
+        const txt = (await f.text()).replace(/AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z_-]{20,}|gh[opsu]_[0-9A-Za-z]{20,}/g, "[REDACTED]");
+        parts.push(`## File: ${f.name}\n\`\`\`\n${txt.slice(0, 20000)}\n\`\`\`\n`);
+      }
+      const bundle = parts.join("\n");
+      downloadText("notebooklm-source-bundle.md", bundle, "text/markdown");
+      document.getElementById("nbOutput").textContent = `Bundled ${files.length} files (${Math.round(bundle.length / 1024)} KB) and downloaded notebooklm-source-bundle.md.`;
+    });
+
+    async function generateColab() {
+      const preset = document.getElementById("colabPreset").value;
+      const statusEl = document.getElementById("colabStatus");
+      const previewEl = document.getElementById("colabPreview");
+      if (apiMode) {
+        const r = await fetch("/api/colab-template", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ preset })
+        });
+        const data = await r.json();
+        if (data.ok) {
+          const jsonStr = JSON.stringify(data.notebook_json, null, 2);
+          statusEl.textContent = `Saved locally: ${data.output_path}\nRuntime: ${data.runtime}\n${data.run_hint}`;
+          previewEl.textContent = jsonStr.slice(0, 3500);
+          downloadText(`${preset}.ipynb`, jsonStr, "application/x-ipynb+json");
+        } else {
+          statusEl.textContent = `Error: ${data.error}`;
+        }
+      } else {
+        const nb = {
+          nbformat: 4, nbformat_minor: 5,
+          metadata: { colab: { name: `${preset}.ipynb` }, kernelspec: { display_name: "Python 3", name: "python3" }, accelerator: "GPU" },
+          cells: [
+            { cell_type: "markdown", metadata: {}, source: [`# ${preset} (Google Colab GPU)\n`] },
+            { cell_type: "code", metadata: {}, execution_count: null, outputs: [], source: ["import torch\n", "print('CUDA:', torch.cuda.is_available())\n"] }
+          ]
+        };
+        const jsonStr = JSON.stringify(nb, null, 2);
+        statusEl.textContent = `Generated ${preset}.ipynb in-browser and triggered download.`;
+        previewEl.textContent = jsonStr;
+        downloadText(`${preset}.ipynb`, jsonStr, "application/x-ipynb+json");
+      }
+    }
+
+    async function bootstrap() {
+      try {
+        const h = await fetch("/health");
+        apiMode = h.ok;
+      } catch {
+        apiMode = false;
+      }
+
+      const modeEl = document.getElementById("runtimeMode");
+      modeEl.textContent = apiMode ? "LOCAL API + SQLITE" : "IN-BROWSER MODE";
+
+      if (apiMode) {
+        fetch("/api/cadence").then(r => r.json()).then(renderCadence);
+        fetch("/api/catalog").then(r => r.json()).then(cat => {
+          allRepos = cat.google_ai_repos || [];
+          renderRepos();
+        });
+        fetch("/api/doctor").then(r => r.json()).then(renderDoctor);
+      } else {
+        renderCadence(computeLocalCadence());
+        renderDoctor({
+          summary: { clis_installed: 0, clis_total: 9 },
+          clis: [
+            { id: "agy", installed: false, install_hint: "Run locally with google-stack serve" },
+            { id: "colab", installed: false, install_hint: "uv tool install google-colab-cli" },
+            { id: "gws", installed: false, install_hint: "Install Google Workspace CLI" },
+            { id: "gcloud", installed: false, install_hint: "Install Google Cloud SDK" }
+          ],
+          auth: [{ id: "local-mode", ready: true, label: "Browser Storage Active", fix: "" }]
+        });
+        allRepos = [
+          { repo: "google/adk-python", category: "Agent Development Kit", desc: "Google Agent Development Kit for Python." },
+          { repo: "google-gemini/gemini-cli", category: "CLIs & Agents", desc: "Open-source Gemini terminal agent." },
+          { repo: "genkit-ai/genkit", category: "Agent Development Kit", desc: "Open-source AI app framework." },
+          { repo: "googlecolab/colab-mcp", category: "Cloud & MCP", desc: "Official Google Colab MCP server." }
+        ];
+        renderRepos();
+      }
+    }
+
+    // Wire UI controls
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        if (currentCadence) renderCadence(currentCadence);
+      });
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", (e) => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      e.target.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+
+    document.getElementById("refreshDoctorBtn").addEventListener("click", async () => {
+      if (apiMode) renderDoctor(await fetch("/api/doctor?refresh=1").then(r => r.json()));
+    });
+    document.getElementById("scoutOssBtn").addEventListener("click", scoutOss);
+    document.getElementById("packLocalBtn").addEventListener("click", packLocalRepo);
+    document.getElementById("genColabBtn").addEventListener("click", generateColab);
+    document.getElementById("repoSearch").addEventListener("input", (e) => renderRepos(e.target.value));
+    document.getElementById("copySolBtn").addEventListener("click", async (e) => {
+      try {
+        await navigator.clipboard.writeText("GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK");
+        e.target.textContent = "SOL Copied";
+        setTimeout(() => { e.target.textContent = "Copy SOL Tip"; }, 1800);
+      } catch {
+        e.target.textContent = "GG2e...dXoK";
+      }
+    });
+
+    bootstrap();
+  </script>
+</body>
+</html>
