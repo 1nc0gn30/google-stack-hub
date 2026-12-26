@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import __version__
+from .client_audit import generate_client_audit_pdf
 from .gsc import (
     gsc_inspect_url,
     gsc_list_sitemaps,
@@ -130,6 +131,15 @@ def make_handler(store: StackStore):
                         inspection_url=str(body.get("inspection_url", "")),
                     )
                     return self._send_json({"ok": True, **res})
+                if path == "/api/audit-pdf":
+                    res = generate_client_audit_pdf(
+                        url=str(body.get("url", "")),
+                        gsc_site=str(body.get("gsc_site", "")),
+                        out_dir=body.get("out_dir") or None,
+                        days=int(body.get("days", 90)),
+                        skip_lighthouse=bool(body.get("skip_lighthouse", False)),
+                    )
+                    return self._send_json(res, status=200 if res.get("ok") else 400)
                 return self._send_json({"error": "Unknown API endpoint"}, status=404)
             except Exception as exc:
                 return self._send_json({"ok": False, "error": str(exc)}, status=400)

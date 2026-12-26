@@ -7,6 +7,7 @@ import json
 import sys
 
 from . import __version__
+from .client_audit import generate_client_audit_pdf
 from .engine import (
     StackStore,
     build_daily_brief,
@@ -112,6 +113,16 @@ def main(argv: list[str] | None = None) -> int:
     p_gsc_lt.add_argument("--regex", default="", help="Override the query regex sent to the API")
     p_gsc_lt.add_argument("--max-position", type=float, default=-1.0, help="Drop queries worse than this avg position (use 15 to isolate true answer gaps)")
 
+    p_pdf = sub.add_parser(
+        "audit-pdf",
+        help="Generate a branded 2-page client Deep Audit PDF (live crawl + Mobile Lighthouse + optional GSC GEO regex)",
+    )
+    p_pdf.add_argument("url", help="Target website URL (e.g. https://example.com)")
+    p_pdf.add_argument("--gsc-site", default="", help="Optional verified Search Console property (e.g. sc-domain:757tech.pro)")
+    p_pdf.add_argument("--out-dir", default=None, help="Output directory for PDF/HTML/JSON (default ~/NullAITech/client-audits)")
+    p_pdf.add_argument("--days", type=int, default=90, help="GSC lookback window in days (default 90)")
+    p_pdf.add_argument("--skip-lighthouse", action="store_true", help="Skip Lighthouse for quick crawl-only preview")
+
     args = parser.parse_args(argv)
     store = StackStore()
 
@@ -155,6 +166,26 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         print(json.dumps(data, indent=2))
         return 0
+
+    if args.cmd == "audit-pdf":
+        res = generate_client_audit_pdf(
+            url=args.url,
+            gsc_site=args.gsc_site,
+            out_dir=args.out_dir,
+            days=args.days,
+            skip_lighthouse=args.skip_lighthouse,
+        )
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+            return 0 if res.get("ok") else 1
+        if res.get("ok"):
+            sc = res.get("lighthouse_scores", {})
+            print(f"[OK] Generated 2-page Client Deep Audit PDF -> {res['pdf_path']}")
+            print(f"     Host: {res['host']} | Lighthouse: Perf {sc.get('performance', 0)} / A11y {sc.get('accessibility', 0)} / BP {sc.get('best_practices', 0)} / SEO {sc.get('seo', 0)}")
+            print(f"     Roadmap Actions: {res['roadmap_count']} | GSC GEO Prompts: {res['gsc_prompts_found']}")
+            return 0
+        print(f"[ERR] Audit PDF failed: {res.get('error', 'unknown error')}", file=sys.stderr)
+        return 1
 
     if args.cmd == "serve":
         run_server(host=args.host, port=args.port)
