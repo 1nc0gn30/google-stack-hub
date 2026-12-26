@@ -1,0 +1,1826 @@
+{
+  "four_plus_words": {
+    "siteUrl": "sc-domain:757tech.pro",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){3,}\\S+$",
+    "min_words": 4,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 83,
+    "answer_gaps": [
+      {
+        "query": "pro-reed com tech tales",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 10,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 3.2,
+        "answer_gap_score": 5.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "ai chatbot development virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 14,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 10.1,
+        "answer_gap_score": 4.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "ai automation agency virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 5.8,
+        "answer_gap_score": 2.5,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "ai automation newport news",
+        "page": "https://757tech.pro/ai-solutions-newport-news/",
+        "words": 4,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 9.8,
+        "answer_gap_score": 1.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "zh tech 3800 e power",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.5,
+        "answer_gap_score": 1.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do ai agents actually change the way people work?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 10,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 9.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how can ai agents improve workflow efficiency?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 7,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do i future-proof my integration strategy so it can support ai agents acting on my systems, not just human-built workflows?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 21,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "software company near me",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "tech pro red deer",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "tech support virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "ai services near me",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 7.5,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "cloud phone systems hampton roads",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.0,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "should we keep building our ai agents on zapier as they take on more work?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 15,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.0,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do i build it",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 3.0,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "we're evaluating whether to move from ai tools to ai agents for several workflows. what does that transition actually require in terms of infrastructure, security controls, and organizational readiness that we don't need today?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 34,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 3.0,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do we move from ai pilots to ai agents running in production across the business?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 16,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 5.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "ai and analytics lab near me",
+        "page": "https://757tech.pro/data-science-norfolk/",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 12.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do ai agents improve workflow efficiency?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 7,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 14.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "seo techpro internet marketing culpeper va",
+        "page": "https://757tech.pro/",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 14.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "seo techpro internet marketing lorton va",
+        "page": "https://757tech.pro/",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 15.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      }
+    ],
+    "ranking_gaps": [
+      {
+        "query": "ai seo virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 58,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 46.1,
+        "answer_gap_score": 8.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads cloud services",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 37,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 19.4,
+        "answer_gap_score": 8.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it consulting virginia beach",
+        "page": "https://757tech.pro/it-consulting-virginia-beach/",
+        "words": 4,
+        "impressions": 49,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 38.0,
+        "answer_gap_score": 7.9,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it companies in norfolk",
+        "page": "https://757tech.pro/data-science-norfolk/",
+        "words": 4,
+        "impressions": 38,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 51.2,
+        "answer_gap_score": 5.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai seo virginia beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 4,
+        "impressions": 39,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 58.1,
+        "answer_gap_score": 5.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it services in hampton",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 21,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 56.3,
+        "answer_gap_score": 2.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads it consulting",
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "words": 4,
+        "impressions": 16,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 55.2,
+        "answer_gap_score": 2.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app developers virginia",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 4,
+        "impressions": 12,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 73.2,
+        "answer_gap_score": 1.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads it consulting",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 10,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 54.1,
+        "answer_gap_score": 1.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "cloud migration services virginia beach",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 5,
+        "impressions": 7,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 32.4,
+        "answer_gap_score": 1.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it companies in hampton roads",
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "words": 5,
+        "impressions": 7,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 48.6,
+        "answer_gap_score": 1.0,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai automation virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 24.6,
+        "answer_gap_score": 1.0,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it consulting services virginia beach",
+        "page": "https://757tech.pro/it-consulting-virginia-beach/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 44.8,
+        "answer_gap_score": 0.9,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "tech companies virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 53.7,
+        "answer_gap_score": 0.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web development chesapeake va",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 4,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 58.8,
+        "answer_gap_score": 0.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web development company virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web development virginia beach",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 40.0,
+        "answer_gap_score": 0.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai automation seal beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 4,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 78.3,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads managed it services",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 73.0,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app development in virginia",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 68.8,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "software management virginia beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 4,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 74.8,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web designer in virginia beach",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 77.3,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads it company",
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "words": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 49.4,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "outsourced it hampton roads",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 52.6,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it companies in virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 61.6,
+        "answer_gap_score": 0.6,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "totals": {
+      "impressions": 496,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 83,
+      "pages": 12,
+      "answer_gaps": 21,
+      "ranking_gaps": 62
+    },
+    "truncated": false,
+    "questions": [
+      {
+        "query": "ai seo virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 58,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 46.1,
+        "answer_gap_score": 8.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads cloud services",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 37,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 19.4,
+        "answer_gap_score": 8.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it consulting virginia beach",
+        "page": "https://757tech.pro/it-consulting-virginia-beach/",
+        "words": 4,
+        "impressions": 49,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 38.0,
+        "answer_gap_score": 7.9,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "pro-reed com tech tales",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 10,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 3.2,
+        "answer_gap_score": 5.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "it companies in norfolk",
+        "page": "https://757tech.pro/data-science-norfolk/",
+        "words": 4,
+        "impressions": 38,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 51.2,
+        "answer_gap_score": 5.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai seo virginia beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 4,
+        "impressions": 39,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 58.1,
+        "answer_gap_score": 5.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai chatbot development virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 14,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 10.1,
+        "answer_gap_score": 4.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "it services in hampton",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 21,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 56.3,
+        "answer_gap_score": 2.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai automation agency virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 5.8,
+        "answer_gap_score": 2.5,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "hampton roads it consulting",
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "words": 4,
+        "impressions": 16,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 55.2,
+        "answer_gap_score": 2.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app developers virginia",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 4,
+        "impressions": 12,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 73.2,
+        "answer_gap_score": 1.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads it consulting",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 10,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 54.1,
+        "answer_gap_score": 1.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai automation newport news",
+        "page": "https://757tech.pro/ai-solutions-newport-news/",
+        "words": 4,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 9.8,
+        "answer_gap_score": 1.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "zh tech 3800 e power",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.5,
+        "answer_gap_score": 1.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "cloud migration services virginia beach",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 5,
+        "impressions": 7,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 32.4,
+        "answer_gap_score": 1.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it companies in hampton roads",
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "words": 5,
+        "impressions": 7,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 48.6,
+        "answer_gap_score": 1.0,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai automation virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 24.6,
+        "answer_gap_score": 1.0,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "how do ai agents actually change the way people work?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 10,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 9.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how can ai agents improve workflow efficiency?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 7,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do i future-proof my integration strategy so it can support ai agents acting on my systems, not just human-built workflows?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 21,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "software company near me",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "tech pro red deer",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "tech support virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "it consulting services virginia beach",
+        "page": "https://757tech.pro/it-consulting-virginia-beach/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 44.8,
+        "answer_gap_score": 0.9,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "tech companies virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 53.7,
+        "answer_gap_score": 0.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web development chesapeake va",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 4,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 58.8,
+        "answer_gap_score": 0.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web development company virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web development virginia beach",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 40.0,
+        "answer_gap_score": 0.8,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai automation seal beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 4,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 78.3,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads managed it services",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 73.0,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app development in virginia",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 68.8,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "software management virginia beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 4,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 74.8,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web designer in virginia beach",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 77.3,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads it company",
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "words": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 49.4,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "outsourced it hampton roads",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 52.6,
+        "answer_gap_score": 0.7,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai services near me",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 7.5,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "cloud phone systems hampton roads",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.0,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "should we keep building our ai agents on zapier as they take on more work?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 15,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.0,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "it companies in virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 5,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 61.6,
+        "answer_gap_score": 0.6,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ecommerce web design virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.6,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "website development virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.6,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "how do i build it",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 3.0,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "we're evaluating whether to move from ai tools to ai agents for several workflows. what does that transition actually require in terms of infrastructure, security controls, and organizational readiness that we don't need today?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 34,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 3.0,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "best it company virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 66.8,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it consulting virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 55.5,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app development norfolk",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 4,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 66.5,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "newport news it cloud support",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 5,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 63.0,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "smart home automation virginia beach va",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 6,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 96.8,
+        "answer_gap_score": 0.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai automation agency virginia beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 5,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 22.5,
+        "answer_gap_score": 0.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai automation virginia beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 25.0,
+        "answer_gap_score": 0.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "how do we move from ai pilots to ai agents running in production across the business?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 16,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 5.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "ai chatbot development virginia beach",
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "words": 5,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 38.0,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "cyber security services suffolk",
+        "page": "https://757tech.pro/cybersecurity-services-suffolk/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 51.0,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads managed it",
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 62.0,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "local it company virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 59.5,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app development virginia beach",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 5,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 48.5,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "software development virginia beach",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 40.5,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "virginia beach local it company",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 61.0,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai and analytics lab near me",
+        "page": "https://757tech.pro/data-science-norfolk/",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 12.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do ai agents improve workflow efficiency?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 7,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 14.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "seo techpro internet marketing culpeper va",
+        "page": "https://757tech.pro/",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 14.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "seo techpro internet marketing lorton va",
+        "page": "https://757tech.pro/",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 15.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "blog post tech #axiumtech..net",
+        "page": "https://757tech.pro/blog/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 100.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app development virginia beach",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 5,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 75.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "ai receptionist virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 35.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "local web designer 757",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 39.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "product development company virginia beach",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 44.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "software development company in virginia",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 38.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "virginia beach ecommerce web design",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "virginia beach website development services",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "website development company virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "app development company virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 47.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "application development virginia beach",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 52.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "cyber security suffolk county",
+        "page": "https://757tech.pro/cybersecurity-services-suffolk/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 47.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "hampton roads managed it",
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 54.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "how are al agents changing automation?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 48.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it outsourcing virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 63.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "it service provider suffolk",
+        "page": "https://757tech.pro/cybersecurity-services-suffolk/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 54.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app development virginia beach",
+        "page": "https://757tech.pro/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 53.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile application development virginia",
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 63.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "seo marketing for security company in suffolk virginia",
+        "page": "https://757tech.pro/cybersecurity-services-suffolk/",
+        "words": 8,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 100.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "tech solutions east hampton",
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 75.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web development chesapeake va",
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 56.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "by_page": [
+      {
+        "page": "https://757tech.pro/",
+        "questions": 30,
+        "impressions": 147,
+        "clicks": 0,
+        "best_position": 1.0,
+        "top_questions": [
+          "ai seo virginia beach",
+          "pro-reed com tech tales",
+          "ai chatbot development virginia beach",
+          "ai automation agency virginia beach",
+          "zh tech 3800 e power",
+          "ai automation virginia beach",
+          "software company near me",
+          "tech pro red deer"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/cloud-computing-hampton-roads/",
+        "questions": 9,
+        "impressions": 93,
+        "clicks": 0,
+        "best_position": 2.0,
+        "top_questions": [
+          "hampton roads cloud services",
+          "it services in hampton",
+          "hampton roads it consulting",
+          "cloud migration services virginia beach",
+          "hampton roads managed it services",
+          "outsourced it hampton roads",
+          "cloud phone systems hampton roads",
+          "newport news it cloud support"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/ai-automation-virginia-beach/",
+        "questions": 7,
+        "impressions": 61,
+        "clicks": 0,
+        "best_position": 22.5,
+        "top_questions": [
+          "ai seo virginia beach",
+          "ai automation seal beach",
+          "software management virginia beach",
+          "smart home automation virginia beach va",
+          "ai automation agency virginia beach",
+          "ai automation virginia beach",
+          "ai chatbot development virginia beach"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/it-consulting-virginia-beach/",
+        "questions": 2,
+        "impressions": 55,
+        "clicks": 0,
+        "best_position": 38.0,
+        "top_questions": [
+          "it consulting virginia beach",
+          "it consulting services virginia beach"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/data-science-norfolk/",
+        "questions": 2,
+        "impressions": 39,
+        "clicks": 0,
+        "best_position": 12.0,
+        "top_questions": [
+          "it companies in norfolk",
+          "ai and analytics lab near me"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/mobile-app-development-chesapeake/",
+        "questions": 6,
+        "impressions": 31,
+        "clicks": 0,
+        "best_position": 58.8,
+        "top_questions": [
+          "mobile app developers virginia",
+          "web development chesapeake va",
+          "mobile app development in virginia",
+          "mobile app development norfolk",
+          "mobile app development virginia beach",
+          "mobile application development virginia"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/digital-transformation-hampton-roads/",
+        "questions": 5,
+        "impressions": 30,
+        "clicks": 0,
+        "best_position": 48.6,
+        "top_questions": [
+          "hampton roads it consulting",
+          "it companies in hampton roads",
+          "hampton roads it company",
+          "hampton roads managed it",
+          "tech solutions east hampton"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/web-development-virginia-beach/",
+        "questions": 8,
+        "impressions": 19,
+        "clicks": 0,
+        "best_position": 39.0,
+        "top_questions": [
+          "web development virginia beach",
+          "web designer in virginia beach",
+          "mobile app development virginia beach",
+          "software development virginia beach",
+          "local web designer 757",
+          "product development company virginia beach",
+          "application development virginia beach",
+          "web development chesapeake va"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "questions": 8,
+        "impressions": 10,
+        "clicks": 0,
+        "best_position": 1.0,
+        "top_questions": [
+          "how do ai agents actually change the way people work?",
+          "how can ai agents improve workflow efficiency?",
+          "how do i future-proof my integration strategy so it can support ai agents acting on my systems, not just human-built workflows?",
+          "should we keep building our ai agents on zapier as they take on more work?",
+          "we're evaluating whether to move from ai tools to ai agents for several workflows. what does that transition actually require in terms of infrastructure, security controls, and organizational readiness that we don't need today?",
+          "how do we move from ai pilots to ai agents running in production across the business?",
+          "how do ai agents improve workflow efficiency?",
+          "how are al agents changing automation?"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/cybersecurity-services-suffolk/",
+        "questions": 4,
+        "impressions": 5,
+        "clicks": 0,
+        "best_position": 47.0,
+        "top_questions": [
+          "cyber security services suffolk",
+          "cyber security suffolk county",
+          "it service provider suffolk",
+          "seo marketing for security company in suffolk virginia"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/ai-solutions-newport-news/",
+        "questions": 1,
+        "impressions": 4,
+        "clicks": 0,
+        "best_position": 9.8,
+        "top_questions": [
+          "ai automation newport news"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/blog/",
+        "questions": 1,
+        "impressions": 2,
+        "clicks": 0,
+        "best_position": 100.0,
+        "top_questions": [
+          "blog post tech #axiumtech..net"
+        ]
+      }
+    ],
+    "recommendations": [
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/ for \"pro-reed com tech tales\" \u2014 10 impressions, 0 clicks, 0.0% CTR at avg position 3.2.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/ for \"ai chatbot development virginia beach\" \u2014 14 impressions, 0 clicks, 0.0% CTR at avg position 10.1.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/ for \"ai automation agency virginia beach\" \u2014 6 impressions, 0 clicks, 0.0% CTR at avg position 5.8.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/ai-solutions-newport-news/ for \"ai automation newport news\" \u2014 4 impressions, 0 clicks, 0.0% CTR at avg position 9.8.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/ for \"zh tech 3800 e power\" \u2014 2 impressions, 0 clicks, 0.0% CTR at avg position 2.5.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/blog/ai-agents-replacing-workflows/ for \"how do ai agents actually change the way people work?\" \u2014 3 impressions, 0 clicks, 0.0% CTR at avg position 9.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/blog/ai-agents-replacing-workflows/ for \"how can ai agents improve workflow efficiency?\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 1.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/blog/ai-agents-replacing-workflows/ for \"how do i future-proof my integration strategy so it can support ai agents acting on my systems, not just human-built workflows?\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 1.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/ for \"software company near me\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 1.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/ for \"tech pro red deer\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 1.0.",
+      "Ranking gap, not an answer gap: \"ai seo virginia beach\" sits at position 46.1 on https://757tech.pro/ (58 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"hampton roads cloud services\" sits at position 19.4 on https://757tech.pro/cloud-computing-hampton-roads/ (37 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"it consulting virginia beach\" sits at position 38.0 on https://757tech.pro/it-consulting-virginia-beach/ (49 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"it companies in norfolk\" sits at position 51.2 on https://757tech.pro/data-science-norfolk/ (38 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"ai seo virginia beach\" sits at position 58.1 on https://757tech.pro/ai-automation-virginia-beach/ (39 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks."
+    ]
+  },
+  "eight_plus_words": {
+    "siteUrl": "sc-domain:757tech.pro",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){7,}\\S+$",
+    "min_words": 8,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 6,
+    "answer_gaps": [
+      {
+        "query": "how do ai agents actually change the way people work?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 10,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 9.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do i future-proof my integration strategy so it can support ai agents acting on my systems, not just human-built workflows?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 21,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "should we keep building our ai agents on zapier as they take on more work?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 15,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.0,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "we're evaluating whether to move from ai tools to ai agents for several workflows. what does that transition actually require in terms of infrastructure, security controls, and organizational readiness that we don't need today?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 34,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 3.0,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do we move from ai pilots to ai agents running in production across the business?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 16,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 5.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      }
+    ],
+    "ranking_gaps": [
+      {
+        "query": "seo marketing for security company in suffolk virginia",
+        "page": "https://757tech.pro/cybersecurity-services-suffolk/",
+        "words": 8,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 100.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "totals": {
+      "impressions": 8,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 6,
+      "pages": 2,
+      "answer_gaps": 5,
+      "ranking_gaps": 1
+    },
+    "truncated": false,
+    "questions": [
+      {
+        "query": "how do ai agents actually change the way people work?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 10,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 9.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do i future-proof my integration strategy so it can support ai agents acting on my systems, not just human-built workflows?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 21,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 1.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "should we keep building our ai agents on zapier as they take on more work?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 15,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.0,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "we're evaluating whether to move from ai tools to ai agents for several workflows. what does that transition actually require in terms of infrastructure, security controls, and organizational readiness that we don't need today?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 34,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 3.0,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "how do we move from ai pilots to ai agents running in production across the business?",
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "words": 16,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 5.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "seo marketing for security company in suffolk virginia",
+        "page": "https://757tech.pro/cybersecurity-services-suffolk/",
+        "words": 8,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 100.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "by_page": [
+      {
+        "page": "https://757tech.pro/blog/ai-agents-replacing-workflows/",
+        "questions": 5,
+        "impressions": 7,
+        "clicks": 0,
+        "best_position": 1.0,
+        "top_questions": [
+          "how do ai agents actually change the way people work?",
+          "how do i future-proof my integration strategy so it can support ai agents acting on my systems, not just human-built workflows?",
+          "should we keep building our ai agents on zapier as they take on more work?",
+          "we're evaluating whether to move from ai tools to ai agents for several workflows. what does that transition actually require in terms of infrastructure, security controls, and organizational readiness that we don't need today?",
+          "how do we move from ai pilots to ai agents running in production across the business?"
+        ]
+      },
+      {
+        "page": "https://757tech.pro/cybersecurity-services-suffolk/",
+        "questions": 1,
+        "impressions": 1,
+        "clicks": 0,
+        "best_position": 100.0,
+        "top_questions": [
+          "seo marketing for security company in suffolk virginia"
+        ]
+      }
+    ],
+    "recommendations": [
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/blog/ai-agents-replacing-workflows/ for \"how do ai agents actually change the way people work?\" \u2014 3 impressions, 0 clicks, 0.0% CTR at avg position 9.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/blog/ai-agents-replacing-workflows/ for \"how do i future-proof my integration strategy so it can support ai agents acting on my systems, not just human-built workflows?\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 1.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/blog/ai-agents-replacing-workflows/ for \"should we keep building our ai agents on zapier as they take on more work?\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 2.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/blog/ai-agents-replacing-workflows/ for \"we're evaluating whether to move from ai tools to ai agents for several workflows. what does that transition actually require in terms of infrastructure, security controls, and organizational readiness that we don't need today?\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 3.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://757tech.pro/blog/ai-agents-replacing-workflows/ for \"how do we move from ai pilots to ai agents running in production across the business?\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 5.0.",
+      "Ranking gap, not an answer gap: \"seo marketing for security company in suffolk virginia\" sits at position 100.0 on https://757tech.pro/cybersecurity-services-suffolk/ (1 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks."
+    ]
+  }
+}

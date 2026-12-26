@@ -1,0 +1,550 @@
+{
+  "four_plus_words": {
+    "siteUrl": "https://www.nealfrazier.tech/",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){3,}\\S+$",
+    "min_words": 4,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 17,
+    "answer_gaps": [
+      {
+        "query": "local website designer near me",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 6.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "mobile app developer virginia beach",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 14.3,
+        "answer_gap_score": 0.8,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "what about hermes agent?",
+        "page": "https://www.nealfrazier.tech/ai-tech-stack",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.0,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "local web designer 757",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 12.5,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "web design near me",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 8.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "web development near me",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 8.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "evaluate the ai visibility products company profound actions on reusable agent libraries and templates",
+        "page": "https://www.nealfrazier.tech/ai",
+        "words": 14,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 13.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      }
+    ],
+    "ranking_gaps": [
+      {
+        "query": "free seo audit eastbourne",
+        "page": "https://www.nealfrazier.tech/audit",
+        "words": 4,
+        "impressions": 11,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 81.5,
+        "answer_gap_score": 1.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "app development company virginia beach",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 21.0,
+        "answer_gap_score": 0.9,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "free seo audit eastbourne",
+        "page": "https://www.nealfrazier.tech/audit/",
+        "words": 4,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 28.0,
+        "answer_gap_score": 0.6,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "model hosting -list -top -best site:tech",
+        "page": "https://www.nealfrazier.tech/ai-tech-stack",
+        "words": 6,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 16.5,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web audit expert oakville",
+        "page": "https://www.nealfrazier.tech/audit/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 18.5,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "google antigravity hermes agent",
+        "page": "https://www.nealfrazier.tech/ai-tech-stack/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 44.0,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "local web designers near me",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app development companies virginia",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "nous hermes 2 yi 34b",
+        "page": "https://www.nealfrazier.tech/ai-tech-stack/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 33.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "website design virginia beach va",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "totals": {
+      "impressions": 43,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 17,
+      "pages": 6,
+      "answer_gaps": 7,
+      "ranking_gaps": 10
+    },
+    "truncated": false,
+    "questions": [
+      {
+        "query": "local website designer near me",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 6,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 1.0,
+        "answer_gap_score": 6.0,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "free seo audit eastbourne",
+        "page": "https://www.nealfrazier.tech/audit",
+        "words": 4,
+        "impressions": 11,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 81.5,
+        "answer_gap_score": 1.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "app development company virginia beach",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 21.0,
+        "answer_gap_score": 0.9,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app developer virginia beach",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 14.3,
+        "answer_gap_score": 0.8,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "what about hermes agent?",
+        "page": "https://www.nealfrazier.tech/ai-tech-stack",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 2.0,
+        "answer_gap_score": 0.7,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "free seo audit eastbourne",
+        "page": "https://www.nealfrazier.tech/audit/",
+        "words": 4,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 28.0,
+        "answer_gap_score": 0.6,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "local web designer 757",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 12.5,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "model hosting -list -top -best site:tech",
+        "page": "https://www.nealfrazier.tech/ai-tech-stack",
+        "words": 6,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 16.5,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web audit expert oakville",
+        "page": "https://www.nealfrazier.tech/audit/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 18.5,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "web design near me",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 8.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "web development near me",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 8.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "google antigravity hermes agent",
+        "page": "https://www.nealfrazier.tech/ai-tech-stack/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 44.0,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "evaluate the ai visibility products company profound actions on reusable agent libraries and templates",
+        "page": "https://www.nealfrazier.tech/ai",
+        "words": 14,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 13.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "local web designers near me",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "mobile app development companies virginia",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "nous hermes 2 yi 34b",
+        "page": "https://www.nealfrazier.tech/ai-tech-stack/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 33.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "website design virginia beach va",
+        "page": "https://www.nealfrazier.tech/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "by_page": [
+      {
+        "page": "https://www.nealfrazier.tech/",
+        "questions": 9,
+        "impressions": 20,
+        "clicks": 0,
+        "best_position": 1.0,
+        "top_questions": [
+          "local website designer near me",
+          "app development company virginia beach",
+          "mobile app developer virginia beach",
+          "local web designer 757",
+          "web design near me",
+          "web development near me",
+          "local web designers near me",
+          "mobile app development companies virginia"
+        ]
+      },
+      {
+        "page": "https://www.nealfrazier.tech/audit",
+        "questions": 1,
+        "impressions": 11,
+        "clicks": 0,
+        "best_position": 81.5,
+        "top_questions": [
+          "free seo audit eastbourne"
+        ]
+      },
+      {
+        "page": "https://www.nealfrazier.tech/audit/",
+        "questions": 2,
+        "impressions": 5,
+        "clicks": 0,
+        "best_position": 18.5,
+        "top_questions": [
+          "free seo audit eastbourne",
+          "web audit expert oakville"
+        ]
+      },
+      {
+        "page": "https://www.nealfrazier.tech/ai-tech-stack",
+        "questions": 2,
+        "impressions": 3,
+        "clicks": 0,
+        "best_position": 2.0,
+        "top_questions": [
+          "what about hermes agent?",
+          "model hosting -list -top -best site:tech"
+        ]
+      },
+      {
+        "page": "https://www.nealfrazier.tech/ai-tech-stack/",
+        "questions": 2,
+        "impressions": 3,
+        "clicks": 0,
+        "best_position": 33.0,
+        "top_questions": [
+          "google antigravity hermes agent",
+          "nous hermes 2 yi 34b"
+        ]
+      },
+      {
+        "page": "https://www.nealfrazier.tech/ai",
+        "questions": 1,
+        "impressions": 1,
+        "clicks": 0,
+        "best_position": 13.0,
+        "top_questions": [
+          "evaluate the ai visibility products company profound actions on reusable agent libraries and templates"
+        ]
+      }
+    ],
+    "recommendations": [
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.nealfrazier.tech/ for \"local website designer near me\" \u2014 6 impressions, 0 clicks, 0.0% CTR at avg position 1.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.nealfrazier.tech/ for \"mobile app developer virginia beach\" \u2014 3 impressions, 0 clicks, 0.0% CTR at avg position 14.3.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.nealfrazier.tech/ai-tech-stack for \"what about hermes agent?\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 2.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.nealfrazier.tech/ for \"local web designer 757\" \u2014 2 impressions, 0 clicks, 0.0% CTR at avg position 12.5.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.nealfrazier.tech/ for \"web design near me\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 8.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.nealfrazier.tech/ for \"web development near me\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 8.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.nealfrazier.tech/ai for \"evaluate the ai visibility products company profound actions on reusable agent libraries and templates\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 13.0.",
+      "Ranking gap, not an answer gap: \"free seo audit eastbourne\" sits at position 81.5 on https://www.nealfrazier.tech/audit (11 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"app development company virginia beach\" sits at position 21.0 on https://www.nealfrazier.tech/ (4 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"free seo audit eastbourne\" sits at position 28.0 on https://www.nealfrazier.tech/audit/ (3 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"model hosting -list -top -best site:tech\" sits at position 16.5 on https://www.nealfrazier.tech/ai-tech-stack (2 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"web audit expert oakville\" sits at position 18.5 on https://www.nealfrazier.tech/audit/ (2 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks."
+    ]
+  },
+  "eight_plus_words": {
+    "siteUrl": "https://www.nealfrazier.tech/",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){7,}\\S+$",
+    "min_words": 8,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 1,
+    "answer_gaps": [
+      {
+        "query": "evaluate the ai visibility products company profound actions on reusable agent libraries and templates",
+        "page": "https://www.nealfrazier.tech/ai",
+        "words": 14,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 13.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      }
+    ],
+    "ranking_gaps": [],
+    "totals": {
+      "impressions": 1,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 1,
+      "pages": 1,
+      "answer_gaps": 1,
+      "ranking_gaps": 0
+    },
+    "truncated": false,
+    "questions": [
+      {
+        "query": "evaluate the ai visibility products company profound actions on reusable agent libraries and templates",
+        "page": "https://www.nealfrazier.tech/ai",
+        "words": 14,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 13.0,
+        "answer_gap_score": 0.3,
+        "bucket": "answer_gap"
+      }
+    ],
+    "by_page": [
+      {
+        "page": "https://www.nealfrazier.tech/ai",
+        "questions": 1,
+        "impressions": 1,
+        "clicks": 0,
+        "best_position": 13.0,
+        "top_questions": [
+          "evaluate the ai visibility products company profound actions on reusable agent libraries and templates"
+        ]
+      }
+    ],
+    "recommendations": [
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.nealfrazier.tech/ai for \"evaluate the ai visibility products company profound actions on reusable agent libraries and templates\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 13.0."
+    ]
+  }
+}

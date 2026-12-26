@@ -1,0 +1,56 @@
+{
+  "four_plus_words": {
+    "siteUrl": "https://simple-portfolio.nealfrazier.tech/",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){3,}\\S+$",
+    "min_words": 4,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 0,
+    "answer_gaps": [],
+    "ranking_gaps": [],
+    "totals": {
+      "impressions": 0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 0,
+      "pages": 0,
+      "answer_gaps": 0,
+      "ranking_gaps": 0
+    },
+    "truncated": false,
+    "questions": [],
+    "by_page": [],
+    "recommendations": [
+      "No long-tail questions matched this window. Try --days 90, lower --min-impressions, or inspect whether the property has query data yet (new properties need ~2-3 days of impressions)."
+    ]
+  },
+  "eight_plus_words": {
+    "siteUrl": "https://simple-portfolio.nealfrazier.tech/",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){7,}\\S+$",
+    "min_words": 8,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 0,
+    "answer_gaps": [],
+    "ranking_gaps": [],
+    "totals": {
+      "impressions": 0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 0,
+      "pages": 0,
+      "answer_gaps": 0,
+      "ranking_gaps": 0
+    },
+    "truncated": false,
+    "questions": [],
+    "by_page": [],
+    "recommendations": [
+      "No long-tail questions matched this window. Try --days 90, lower --min-impressions, or inspect whether the property has query data yet (new properties need ~2-3 days of impressions)."
+    ]
+  }
+}

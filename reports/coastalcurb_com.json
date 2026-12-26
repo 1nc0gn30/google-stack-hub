@@ -1,0 +1,91 @@
+{
+  "four_plus_words": {
+    "siteUrl": "sc-domain:coastalcurb.com",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){3,}\\S+$",
+    "min_words": 4,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 1,
+    "answer_gaps": [],
+    "ranking_gaps": [
+      {
+        "query": "hoa trash can rules",
+        "page": "https://coastalcurb.com/guides/virginia-beach-trash-can-rules-31-23.html",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 85.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "totals": {
+      "impressions": 1,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 1,
+      "pages": 1,
+      "answer_gaps": 0,
+      "ranking_gaps": 1
+    },
+    "truncated": false,
+    "questions": [
+      {
+        "query": "hoa trash can rules",
+        "page": "https://coastalcurb.com/guides/virginia-beach-trash-can-rules-31-23.html",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 85.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "by_page": [
+      {
+        "page": "https://coastalcurb.com/guides/virginia-beach-trash-can-rules-31-23.html",
+        "questions": 1,
+        "impressions": 1,
+        "clicks": 0,
+        "best_position": 85.0,
+        "top_questions": [
+          "hoa trash can rules"
+        ]
+      }
+    ],
+    "recommendations": [
+      "Ranking gap, not an answer gap: \"hoa trash can rules\" sits at position 85.0 on https://coastalcurb.com/guides/virginia-beach-trash-can-rules-31-23.html (1 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks."
+    ]
+  },
+  "eight_plus_words": {
+    "siteUrl": "sc-domain:coastalcurb.com",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){7,}\\S+$",
+    "min_words": 8,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 0,
+    "answer_gaps": [],
+    "ranking_gaps": [],
+    "totals": {
+      "impressions": 0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 0,
+      "pages": 0,
+      "answer_gaps": 0,
+      "ranking_gaps": 0
+    },
+    "truncated": false,
+    "questions": [],
+    "by_page": [],
+    "recommendations": [
+      "No long-tail questions matched this window. Try --days 90, lower --min-impressions, or inspect whether the property has query data yet (new properties need ~2-3 days of impressions)."
+    ]
+  }
+}

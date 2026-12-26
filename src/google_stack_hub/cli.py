@@ -19,6 +19,7 @@ from .engine import (
 from .gsc import (
     gsc_inspect_url,
     gsc_list_sitemaps,
+    gsc_long_tail_queries,
     gsc_list_sites,
     gsc_login,
     gsc_search_analytics,
@@ -98,6 +99,18 @@ def main(argv: list[str] | None = None) -> int:
     p_gsc_aud = gsc_sub.add_parser("audit", help="Full prioritized SEO enhancement audit for a property")
     p_gsc_aud.add_argument("site_url")
     p_gsc_aud.add_argument("--days", type=int, default=28)
+    p_gsc_lt = gsc_sub.add_parser(
+        "longtail",
+        help="Long prompt-style questions (GEO/AEO answer gaps) via custom-regex query filter",
+    )
+    p_gsc_lt.add_argument("site_url", help="Verified property URL (e.g. sc-domain:nullai.tech)")
+    p_gsc_lt.add_argument("--days", type=int, default=28)
+    p_gsc_lt.add_argument("--min-words", type=int, default=8, help="Minimum words in the query (default 8, = GSC regex ^(\\S+\\s+){7,}\\S+$)")
+    p_gsc_lt.add_argument("--min-impressions", type=int, default=1)
+    p_gsc_lt.add_argument("--max-ctr", type=float, default=1.0, help="Only keep queries at or below this CTR %% (default 1.0); use -1 for no cap")
+    p_gsc_lt.add_argument("--rows", type=int, default=250, help="Max query+page rows to fetch (default 250)")
+    p_gsc_lt.add_argument("--regex", default="", help="Override the query regex sent to the API")
+    p_gsc_lt.add_argument("--max-position", type=float, default=-1.0, help="Drop queries worse than this avg position (use 15 to isolate true answer gaps)")
 
     args = parser.parse_args(argv)
     store = StackStore()
@@ -126,6 +139,17 @@ def main(argv: list[str] | None = None) -> int:
             data = gsc_inspect_url(args.site_url, args.page_url)
         elif gcmd == "audit":
             data = gsc_site_audit(args.site_url, days=args.days)
+        elif gcmd == "longtail":
+            data = gsc_long_tail_queries(
+                args.site_url,
+                days=args.days,
+                min_words=args.min_words,
+                min_impressions=args.min_impressions,
+                max_ctr_pct=None if args.max_ctr < 0 else args.max_ctr,
+                row_count=args.rows,
+                query_regex=args.regex,
+                max_position=None if args.max_position < 0 else args.max_position,
+            )
         else:
             p_gsc.print_help()
             return 0

@@ -1,0 +1,568 @@
+{
+  "four_plus_words": {
+    "siteUrl": "https://www.familyreunitenetwork.com/",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){3,}\\S+$",
+    "min_words": 4,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 20,
+    "answer_gaps": [
+      {
+        "query": "breakdown of money meaning",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 11.0,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "stumbling in the dark",
+        "page": "https://www.familyreunitenetwork.com/stumbling-in-the-dark-looking-for-the-light-switch/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 6.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      }
+    ],
+    "ranking_gaps": [
+      {
+        "query": "what does money mean",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 4,
+        "impressions": 19,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 53.8,
+        "answer_gap_score": 2.6,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does money mean to you",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 6,
+        "impressions": 9,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 64.6,
+        "answer_gap_score": 1.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does money mean",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 4,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 58.5,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "the money & meaning journey",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 5,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 45.7,
+        "answer_gap_score": 0.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what do you understand by money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 6,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 80.3,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does money mean to you",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 6,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 84.3,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "the meaning of money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 42.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what are the money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 23.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what is money in life",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 19.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what your money means",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "where does hope come from",
+        "page": "https://www.familyreunitenetwork.com/blogs/where-does-hope-come-from/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 24.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "abroad part 2 family reunion",
+        "page": "https://www.familyreunitenetwork.com/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 59.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what do you mean by money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 90.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does mean in money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 71.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does the money mean",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 86.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what is money in life",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 63.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what is money to you",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 65.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what is money what is money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 76.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "totals": {
+      "impressions": 56,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 20,
+      "pages": 5,
+      "answer_gaps": 2,
+      "ranking_gaps": 18
+    },
+    "truncated": false,
+    "questions": [
+      {
+        "query": "what does money mean",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 4,
+        "impressions": 19,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 53.8,
+        "answer_gap_score": 2.6,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does money mean to you",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 6,
+        "impressions": 9,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 64.6,
+        "answer_gap_score": 1.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "breakdown of money meaning",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 4,
+        "impressions": 2,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 11.0,
+        "answer_gap_score": 0.6,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "what does money mean",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 4,
+        "impressions": 4,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 58.5,
+        "answer_gap_score": 0.5,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "the money & meaning journey",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 5,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 45.7,
+        "answer_gap_score": 0.4,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "stumbling in the dark",
+        "page": "https://www.familyreunitenetwork.com/stumbling-in-the-dark-looking-for-the-light-switch/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 6.0,
+        "answer_gap_score": 0.4,
+        "bucket": "answer_gap"
+      },
+      {
+        "query": "what do you understand by money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 6,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 80.3,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does money mean to you",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 6,
+        "impressions": 3,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 84.3,
+        "answer_gap_score": 0.3,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "the meaning of money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 42.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what are the money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 23.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what is money in life",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 19.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what your money means",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 4,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 41.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "where does hope come from",
+        "page": "https://www.familyreunitenetwork.com/blogs/where-does-hope-come-from/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 24.0,
+        "answer_gap_score": 0.2,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "abroad part 2 family reunion",
+        "page": "https://www.familyreunitenetwork.com/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 59.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what do you mean by money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 90.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does mean in money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 71.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what does the money mean",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 86.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what is money in life",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 63.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what is money to you",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "words": 5,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 65.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      },
+      {
+        "query": "what is money what is money",
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "words": 6,
+        "impressions": 1,
+        "clicks": 0,
+        "ctr_pct": 0.0,
+        "position": 76.0,
+        "answer_gap_score": 0.1,
+        "bucket": "ranking_gap"
+      }
+    ],
+    "by_page": [
+      {
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money/",
+        "questions": 6,
+        "impressions": 33,
+        "clicks": 0,
+        "best_position": 11.0,
+        "top_questions": [
+          "what does money mean",
+          "what does money mean to you",
+          "breakdown of money meaning",
+          "what are the money",
+          "what is money in life",
+          "what is money to you"
+        ]
+      },
+      {
+        "page": "https://www.familyreunitenetwork.com/blogs/what-is-money",
+        "questions": 11,
+        "impressions": 20,
+        "clicks": 0,
+        "best_position": 41.0,
+        "top_questions": [
+          "what does money mean",
+          "the money & meaning journey",
+          "what do you understand by money",
+          "what does money mean to you",
+          "the meaning of money",
+          "what your money means",
+          "what do you mean by money",
+          "what does mean in money"
+        ]
+      },
+      {
+        "page": "https://www.familyreunitenetwork.com/stumbling-in-the-dark-looking-for-the-light-switch/",
+        "questions": 1,
+        "impressions": 1,
+        "clicks": 0,
+        "best_position": 6.0,
+        "top_questions": [
+          "stumbling in the dark"
+        ]
+      },
+      {
+        "page": "https://www.familyreunitenetwork.com/blogs/where-does-hope-come-from/",
+        "questions": 1,
+        "impressions": 1,
+        "clicks": 0,
+        "best_position": 24.0,
+        "top_questions": [
+          "where does hope come from"
+        ]
+      },
+      {
+        "page": "https://www.familyreunitenetwork.com/",
+        "questions": 1,
+        "impressions": 1,
+        "clicks": 0,
+        "best_position": 59.0,
+        "top_questions": [
+          "abroad part 2 family reunion"
+        ]
+      }
+    ],
+    "recommendations": [
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.familyreunitenetwork.com/blogs/what-is-money/ for \"breakdown of money meaning\" \u2014 2 impressions, 0 clicks, 0.0% CTR at avg position 11.0.",
+      "Add a short answer block (H2 question + 40-60 word answer) to https://www.familyreunitenetwork.com/stumbling-in-the-dark-looking-for-the-light-switch/ for \"stumbling in the dark\" \u2014 1 impressions, 0 clicks, 0.0% CTR at avg position 6.0.",
+      "Ranking gap, not an answer gap: \"what does money mean\" sits at position 53.8 on https://www.familyreunitenetwork.com/blogs/what-is-money/ (19 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"what does money mean to you\" sits at position 64.6 on https://www.familyreunitenetwork.com/blogs/what-is-money/ (9 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"what does money mean\" sits at position 58.5 on https://www.familyreunitenetwork.com/blogs/what-is-money (4 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"the money & meaning journey\" sits at position 45.7 on https://www.familyreunitenetwork.com/blogs/what-is-money (3 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks.",
+      "Ranking gap, not an answer gap: \"what do you understand by money\" sits at position 80.3 on https://www.familyreunitenetwork.com/blogs/what-is-money (3 impressions, 0.0% CTR) \u2014 deepen the page (add the missing subtopic, internal links, schema) before expecting clicks."
+    ]
+  },
+  "eight_plus_words": {
+    "siteUrl": "https://www.familyreunitenetwork.com/",
+    "startDate": "2026-06-28",
+    "endDate": "2026-12-25",
+    "regex": "^(\\S+\\s+){7,}\\S+$",
+    "min_words": 8,
+    "min_impressions": 1,
+    "max_ctr_pct": null,
+    "count": 0,
+    "answer_gaps": [],
+    "ranking_gaps": [],
+    "totals": {
+      "impressions": 0,
+      "clicks": 0,
+      "ctr_pct": 0.0,
+      "questions": 0,
+      "pages": 0,
+      "answer_gaps": 0,
+      "ranking_gaps": 0
+    },
+    "truncated": false,
+    "questions": [],
+    "by_page": [],
+    "recommendations": [
+      "No long-tail questions matched this window. Try --days 90, lower --min-impressions, or inspect whether the property has query data yet (new properties need ~2-3 days of impressions)."
+    ]
+  }
+}

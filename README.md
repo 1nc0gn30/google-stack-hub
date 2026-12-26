@@ -9,6 +9,7 @@ Daily & weekly command center, zero-dependency Python CLI, local web workstation
 - **Google Colab GPU Notebook Forge (`google-stack colab-template <preset>`)**: Generates runnable `nbformat 4.5` `.ipynb` notebooks (`embeddinggemma2-index`, `gemma-eval`, `vr-asset-pipeline`, `audio-synth-batch`) for `colab` CLI and `colab-mcp`.
 - **Google AI OSS Issue Scout (`google-stack oss-scout`)**: Queries live open issues across `google/adk-python`, `google-gemini/gemini-cli`, `google-gemini/cookbook`, `genkit-ai/genkit`, and `google/adk-js`.
 - **Google Search Console CLI & MCP (`google-stack gsc`)**: Isolated OAuth login (`~/.config/google-stack-hub/gsc-gcloud`) to list verified properties, query 28-day clicks/impressions/CTR/position, identify striking-distance SEO keywords (positions 4–20), audit sitemaps, and run URL Inspection API checks.
+- **GEO Answer-Gap Report (`google-stack gsc longtail <site>`)**: Ports the Search Console "Custom (regex)" query hack to the terminal — server-side `includingRegex` filter for long, prompt-like questions, joined to the exact page that already ranks for each one, split into true answer gaps (position <= 15, no clicks) vs ranking gaps (position 16+). See [`docs/geo-answer-gap-playbook.md`](docs/geo-answer-gap-playbook.md).
 - **31 Official Google AI Repo Catalog (`google-stack catalog`)**: Searchable directory of Google's official CLIs, ADK frameworks, GenAI SDKs, cookbooks, and edge runtimes.
 
 ## Quick Start
