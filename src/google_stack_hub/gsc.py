@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import os
 import shutil
 import subprocess
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -53,8 +56,16 @@ def _adc_metadata() -> dict[str, Any]:
         return {"exists": True, "quota_project_id": None}
 
 
+_TOKEN_CACHE_LOCK = threading.Lock()
+_TOKEN_CACHE: dict[str, Any] = {"token": "", "quota_proj": None, "expires_at": 0.0}
+
+
 def _get_access_token() -> tuple[str, str | None]:
-    """Return (access_token, quota_project_id) from isolated GSC gcloud config."""
+    """Return (access_token, quota_project_id) from isolated GSC gcloud config (cached 10m in-process)."""
+    now = time.monotonic()
+    with _TOKEN_CACHE_LOCK:
+        if _TOKEN_CACHE["token"] and now < _TOKEN_CACHE["expires_at"]:
+            return _TOKEN_CACHE["token"], _TOKEN_CACHE["quota_proj"]
     if not shutil.which("gcloud"):
         raise RuntimeError("gcloud CLI not found. Install Google Cloud SDK first.")
     adc_path = GSC_CONFIG_DIR / "application_default_credentials.json"
@@ -78,7 +89,12 @@ def _get_access_token() -> tuple[str, str | None]:
         val = (r2.stdout or "").strip()
         if val and val != "(unset)":
             quota_proj = val
-    return r.stdout.strip(), quota_proj
+    tok = r.stdout.strip()
+    with _TOKEN_CACHE_LOCK:
+        _TOKEN_CACHE["token"] = tok
+        _TOKEN_CACHE["quota_proj"] = quota_proj
+        _TOKEN_CACHE["expires_at"] = time.monotonic() + 600.0
+    return tok, quota_proj
 
 
 def _gsc_request(method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -528,3 +544,377 @@ def gsc_site_audit(site_url: str, days: int = 28) -> dict[str, Any]:
         "sitemaps": sitemaps["sitemaps"],
         "recommendations": recommendations,
     }
+
+
+_BRAND_TOKEN_MAP: dict[str, list[str]] = {
+    "nealfrazier.tech": ["neal frazier", "nealfrazier", "frazier tech"],
+    "757tech.pro": ["757tech", "757 tech"],
+    "nullai.tech": ["nullai", "null ai"],
+    "zoth.tech": ["zoth", "zothos", "zoth studio", "zoth autobot"],
+    "zoth.nullai.tech": ["zoth", "zothos", "nullai"],
+    "zothos.nullai.tech": ["zothos", "zoth os", "zoth"],
+    "coastalcurb.com": ["coastal curb", "coastalcurb", "curb"],
+    "neptunesnaps.757tech.pro": ["neptune snaps", "neptunesnaps"],
+    "scottselectric.pro": ["scotts electric", "scott's electric", "scottselectric"],
+    "rawrai.fun": ["rawrai", "rawr ai"],
+    "notified.space": ["notified.space", "notified"],
+    "familyreunitenetwork.com": ["family reunite", "familyreunite"],
+    "gorillafunk.website": ["gorilla funk", "gorillafunk"],
+    "launch-better.nealfrazier.tech": ["launch better", "nealfrazier"],
+}
+
+
+def _brand_tokens_for_site(site_url: str) -> list[str]:
+    domain = site_url.removeprefix("sc-domain:").strip().lower().rstrip("/")
+    if domain in _BRAND_TOKEN_MAP:
+        return _BRAND_TOKEN_MAP[domain]
+    stem = domain.split(".")[0]
+    tokens = [stem]
+    if "-" in stem:
+        tokens.append(stem.replace("-", " "))
+        tokens.append(stem.replace("-", ""))
+    return list(dict.fromkeys(t for t in tokens if len(t) >= 3))
+
+
+def _query_window_rows(
+    site_url: str,
+    start_d: date,
+    end_d: date,
+    dimensions: list[str],
+    row_limit: int = 250,
+    query_regex: str = "",
+) -> list[dict[str, Any]]:
+    encoded = urllib.parse.quote(site_url, safe="")
+    payload: dict[str, Any] = {
+        "startDate": start_d.isoformat(),
+        "endDate": end_d.isoformat(),
+        "dimensions": dimensions,
+        "rowLimit": row_limit,
+    }
+    if query_regex:
+        payload["dimensionFilterGroups"] = [
+            {
+                "groupType": "and",
+                "filters": [
+                    {"dimension": "query", "operator": "includingRegex", "expression": query_regex}
+                ],
+            }
+        ]
+    res = _gsc_request("POST", f"/webmasters/v3/sites/{encoded}/searchAnalytics/query", payload)
+    return res.get("rows") or []
+
+
+def _query_window_totals(site_url: str, start_d: date, end_d: date) -> tuple[int, int]:
+    """Fetch exact property-level click & impression totals without dimension truncation."""
+    encoded = urllib.parse.quote(site_url, safe="")
+    payload = {
+        "startDate": start_d.isoformat(),
+        "endDate": end_d.isoformat(),
+    }
+    res = _gsc_request("POST", f"/webmasters/v3/sites/{encoded}/searchAnalytics/query", payload)
+    rows = res.get("rows") or []
+    if not rows:
+        return 0, 0
+    return int(rows[0].get("clicks", 0)), int(rows[0].get("impressions", 0))
+
+
+def _pct_delta(cur: int, prev: int) -> float | None:
+    if prev == 0:
+        return 100.0 if cur > 0 else 0.0
+    return round(((cur - prev) / prev) * 100.0, 1)
+
+
+def _send_signal_bridge(text: str) -> dict[str, Any]:
+    url = os.environ.get("SIGNAL_BRIDGE_URL", "http://127.0.0.1:8768/api/signal/send")
+    payload = json.dumps({"text": text[:3450]}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read().decode("utf-8", errors="ignore")
+            parsed = json.loads(raw) if raw.strip() else {"status": "OK"}
+            return {"ok": True, "url": url, "http_status": int(resp.status), "response": parsed}
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="ignore")
+        return {"ok": False, "url": url, "http_status": int(exc.code), "error": err_body[:300]}
+    except Exception as exc:
+        return {"ok": False, "url": url, "error": str(exc)}
+
+
+def format_gsc_weekly_digest_markdown(digest: dict[str, Any]) -> str:
+    """Render a crisp terminal/Signal Markdown summary from gsc_weekly_digest()."""
+    cur = digest["current_window"]
+    prev = digest["previous_window"]
+    tot = digest["totals"]
+
+    def fmt_delta(val: int) -> str:
+        return f"+{val}" if val > 0 else str(val)
+
+    lines = [
+        f"# Weekly Search Console & GEO Delta Digest ({digest['days']}d)",
+        f"Window: `{cur['start']}..{cur['end']}` vs `{prev['start']}..{prev['end']}` (2d GSC lag)",
+        f"Properties scanned: **{digest['scanned_count']}** (skipped: {len(digest['skipped'])})",
+        (
+            f"Totals: **{tot['cur_clicks']}** clicks ({fmt_delta(tot['clicks_delta'])}) | "
+            f"**{tot['cur_impressions']}** impr ({fmt_delta(tot['impressions_delta'])}) | "
+            f"Branded impr: **{tot['branded_cur_impressions']}** ({fmt_delta(tot['branded_impressions_delta'])}) | "
+            f"GEO prompts (5+w): **{tot['geo_prompts_5plus']}** (8+w: **{tot['geo_prompts_8plus']}**)"
+        ),
+        "",
+        "## Property Deltas",
+        "| Property | Clicks (Δ) | Impr (Δ) | Branded Impr (Δ) | GEO 8+w / 5+w | Sitemap |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
+    for p in digest["properties"]:
+        dom = p["siteUrl"].removeprefix("sc-domain:")
+        sm = "OK" if (p["sitemap_errors"] == 0 and p["sitemap_warnings"] == 0 and p["sitemap_count"] > 0) else (
+            f"ERR:{p['sitemap_errors']} W:{p['sitemap_warnings']}" if (p["sitemap_errors"] or p["sitemap_warnings"]) else "NONE"
+        )
+        lines.append(
+            f"| `{dom}` | {p['clicks']['current']} ({fmt_delta(p['clicks']['delta'])}) "
+            f"| {p['impressions']['current']} ({fmt_delta(p['impressions']['delta'])}) "
+            f"| {p['branded']['impressions_current']} ({fmt_delta(p['branded']['impressions_delta'])}) "
+            f"| {len(p['geo_prompts_8plus'])} / {len(p['geo_prompts_5plus'])} | {sm} |"
+        )
+
+    top_geo = digest.get("top_geo_prompts") or []
+    lines.append("")
+    lines.append("## Active & New GEO Prompt Queries (5+ Words / 8+ Words)")
+    if top_geo:
+        for q in top_geo[:12]:
+            tag = "[NEW] " if q.get("is_new") else ""
+            tier = "8+w" if q["words"] >= 8 else f"{q['words']}w"
+            dom = q["siteUrl"].removeprefix("sc-domain:")
+            lines.append(
+                f"- {tag}[{tier}] `{dom}`: \"{q['query']}\" — {q['impressions']} impr, {q['clicks']} clicks, pos {q['position']}"
+            )
+    else:
+        lines.append("- No 5+ word GEO prompt queries recorded in this window.")
+
+    sm_issues = digest.get("sitemap_issues") or []
+    if sm_issues:
+        lines.append("")
+        lines.append("## Sitemap Errors & Warnings")
+        for iss in sm_issues:
+            lines.append(f"- `{iss['siteUrl']}` -> {iss['path']} (errors: {iss['errors']}, warnings: {iss['warnings']})")
+
+    if digest.get("skipped"):
+        lines.append("")
+        lines.append("## Skipped Properties")
+        for sk in digest["skipped"]:
+            lines.append(f"- `{sk['siteUrl']}`: {sk['reason']}")
+
+    return "\n".join(lines)
+
+
+def gsc_weekly_digest(days: int = 7, send_signal: bool = False) -> dict[str, Any]:
+    """Compare current N-day vs prior N-day Search Console performance across all active sc-domain properties."""
+    days = max(1, min(int(days), 90))
+    cur_end = date.today() - timedelta(days=2)
+    cur_start = cur_end - timedelta(days=days - 1)
+    prev_end = cur_start - timedelta(days=1)
+    prev_start = prev_end - timedelta(days=days - 1)
+
+    sites_res = gsc_list_sites()
+    all_sites = sites_res.get("sites") or []
+
+    properties: list[dict[str, Any]] = []
+    skipped: list[dict[str, str]] = []
+    all_geo_prompts: list[dict[str, Any]] = []
+    sitemap_issues: list[dict[str, Any]] = []
+
+    regex_8 = _long_tail_regex(8)
+    regex_5 = _long_tail_regex(5)
+
+    active_urls: list[str] = []
+    for entry in all_sites:
+        site_url = entry.get("siteUrl", "")
+        perm = entry.get("permissionLevel", "")
+        if not site_url.startswith("sc-domain:"):
+            continue
+        if "surestaffing" in site_url.lower():
+            skipped.append({"siteUrl": site_url, "reason": "excluded (surestaffing)"})
+            continue
+        if perm == "siteUnverifiedUser":
+            skipped.append({"siteUrl": site_url, "reason": "unverified permissionLevel"})
+            continue
+        active_urls.append(site_url)
+
+    def _scan_one(site_url: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]], list[dict[str, Any]], dict[str, str] | None]:
+        try:
+            cur_clicks, cur_impr = _query_window_totals(site_url, cur_start, cur_end)
+            prev_clicks, prev_impr = _query_window_totals(site_url, prev_start, prev_end)
+
+            cur_q_rows = _query_window_rows(site_url, cur_start, cur_end, ["query"], row_limit=250)
+            prev_q_rows = _query_window_rows(site_url, prev_start, prev_end, ["query"], row_limit=250)
+
+            tokens = _brand_tokens_for_site(site_url)
+
+            def sum_branded(rows: list[dict[str, Any]]) -> tuple[int, int, list[dict[str, Any]]]:
+                b_clicks = 0
+                b_impr = 0
+                matched: list[dict[str, Any]] = []
+                for r in rows:
+                    q = ((r.get("keys") or [""])[0] or "").strip().lower()
+                    if any(tok in q for tok in tokens):
+                        c = int(r.get("clicks", 0))
+                        im = int(r.get("impressions", 0))
+                        b_clicks += c
+                        b_impr += im
+                        matched.append({
+                            "query": q,
+                            "clicks": c,
+                            "impressions": im,
+                            "position": round(float(r.get("position", 0.0)), 1),
+                        })
+                matched.sort(key=lambda x: (-x["impressions"], -x["clicks"]))
+                return b_clicks, b_impr, matched
+
+            b_cur_c, b_cur_i, b_top = sum_branded(cur_q_rows)
+            b_prev_c, b_prev_i, _ = sum_branded(prev_q_rows)
+
+            cur_geo5_raw = _query_window_rows(site_url, cur_start, cur_end, ["query", "page"], row_limit=50, query_regex=regex_5)
+            prev_geo5_raw = _query_window_rows(site_url, prev_start, prev_end, ["query"], row_limit=100, query_regex=regex_5)
+            prev_geo_set = {((r.get("keys") or [""])[0] or "").strip().lower() for r in prev_geo5_raw}
+
+            geo_5: list[dict[str, Any]] = []
+            geo_8: list[dict[str, Any]] = []
+            local_geo: list[dict[str, Any]] = []
+            for r in cur_geo5_raw:
+                keys = r.get("keys") or ["", ""]
+                q = (keys[0] or "").strip()
+                pg = keys[1] if len(keys) > 1 else ""
+                w = len(q.split())
+                if w < 5:
+                    continue
+                item = {
+                    "siteUrl": site_url,
+                    "query": q,
+                    "page": pg,
+                    "words": w,
+                    "impressions": int(r.get("impressions", 0)),
+                    "clicks": int(r.get("clicks", 0)),
+                    "position": round(float(r.get("position", 0.0)), 1),
+                    "is_new": q.lower() not in prev_geo_set,
+                }
+                geo_5.append(item)
+                if w >= 8:
+                    geo_8.append(item)
+                local_geo.append(item)
+
+            geo_5.sort(key=lambda x: (-int(x["is_new"]), -x["impressions"], x["position"]))
+            geo_8.sort(key=lambda x: (-int(x["is_new"]), -x["impressions"], x["position"]))
+
+            sm_res = gsc_list_sitemaps(site_url)
+            sm_list = sm_res.get("sitemaps") or []
+            sm_errs = sum(s.get("errors", 0) for s in sm_list)
+            sm_warns = sum(s.get("warnings", 0) for s in sm_list)
+            local_sm_issues: list[dict[str, Any]] = []
+            for s in sm_list:
+                if s.get("errors", 0) > 0 or s.get("warnings", 0) > 0:
+                    local_sm_issues.append({
+                        "siteUrl": site_url,
+                        "path": s.get("path", ""),
+                        "errors": s.get("errors", 0),
+                        "warnings": s.get("warnings", 0),
+                    })
+
+            prop_obj = {
+                "siteUrl": site_url,
+                "brand_tokens": tokens,
+                "clicks": {
+                    "current": cur_clicks,
+                    "previous": prev_clicks,
+                    "delta": cur_clicks - prev_clicks,
+                    "delta_pct": _pct_delta(cur_clicks, prev_clicks),
+                },
+                "impressions": {
+                    "current": cur_impr,
+                    "previous": prev_impr,
+                    "delta": cur_impr - prev_impr,
+                    "delta_pct": _pct_delta(cur_impr, prev_impr),
+                },
+                "branded": {
+                    "clicks_current": b_cur_c,
+                    "clicks_previous": b_prev_c,
+                    "clicks_delta": b_cur_c - b_prev_c,
+                    "impressions_current": b_cur_i,
+                    "impressions_previous": b_prev_i,
+                    "impressions_delta": b_cur_i - b_prev_i,
+                    "top_queries": b_top[:5],
+                },
+                "geo_prompts_8plus": geo_8[:10],
+                "geo_prompts_5plus": geo_5[:15],
+                "sitemap_count": len(sm_list),
+                "sitemap_errors": sm_errs,
+                "sitemap_warnings": sm_warns,
+            }
+            return prop_obj, local_geo, local_sm_issues, None
+        except Exception as exc:
+            msg = str(exc)
+            reason = "HTTP 403 forbidden" if "HTTP 403" in msg else msg[:120]
+            return None, [], [], {"siteUrl": site_url, "reason": reason}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        for prop_obj, local_geo, local_sm_issues, skip_obj in pool.map(_scan_one, active_urls):
+            if skip_obj:
+                skipped.append(skip_obj)
+            elif prop_obj:
+                properties.append(prop_obj)
+                all_geo_prompts.extend(local_geo)
+                sitemap_issues.extend(local_sm_issues)
+
+    properties.sort(key=lambda p: (-p["impressions"]["current"], -p["clicks"]["current"], p["siteUrl"]))
+    all_geo_prompts.sort(key=lambda x: (-int(x["words"] >= 8), -int(x["is_new"]), -x["impressions"], x["position"]))
+
+    tot_cur_c = sum(p["clicks"]["current"] for p in properties)
+    tot_prev_c = sum(p["clicks"]["previous"] for p in properties)
+    tot_cur_i = sum(p["impressions"]["current"] for p in properties)
+    tot_prev_i = sum(p["impressions"]["previous"] for p in properties)
+    tot_b_cur_c = sum(p["branded"]["clicks_current"] for p in properties)
+    tot_b_prev_c = sum(p["branded"]["clicks_previous"] for p in properties)
+    tot_b_cur_i = sum(p["branded"]["impressions_current"] for p in properties)
+    tot_b_prev_i = sum(p["branded"]["impressions_previous"] for p in properties)
+
+    digest: dict[str, Any] = {
+        "generated_on": date.today().isoformat(),
+        "days": days,
+        "lag_days": 2,
+        "current_window": {"start": cur_start.isoformat(), "end": cur_end.isoformat()},
+        "previous_window": {"start": prev_start.isoformat(), "end": prev_end.isoformat()},
+        "regex_8plus": regex_8,
+        "regex_5plus": regex_5,
+        "scanned_count": len(properties),
+        "totals": {
+            "cur_clicks": tot_cur_c,
+            "prev_clicks": tot_prev_c,
+            "clicks_delta": tot_cur_c - tot_prev_c,
+            "clicks_delta_pct": _pct_delta(tot_cur_c, tot_prev_c),
+            "cur_impressions": tot_cur_i,
+            "prev_impressions": tot_prev_i,
+            "impressions_delta": tot_cur_i - tot_prev_i,
+            "impressions_delta_pct": _pct_delta(tot_cur_i, tot_prev_i),
+            "branded_cur_clicks": tot_b_cur_c,
+            "branded_clicks_delta": tot_b_cur_c - tot_b_prev_c,
+            "branded_cur_impressions": tot_b_cur_i,
+            "branded_impressions_delta": tot_b_cur_i - tot_b_prev_i,
+            "geo_prompts_8plus": sum(1 for q in all_geo_prompts if q["words"] >= 8),
+            "geo_prompts_5plus": len(all_geo_prompts),
+            "sitemap_errors": sum(p["sitemap_errors"] for p in properties),
+            "sitemap_warnings": sum(p["sitemap_warnings"] for p in properties),
+        },
+        "properties": properties,
+        "top_geo_prompts": all_geo_prompts[:25],
+        "sitemap_issues": sitemap_issues,
+        "skipped": skipped,
+    }
+
+    digest["markdown"] = format_gsc_weekly_digest_markdown(digest)
+    if send_signal:
+        digest["signal_delivery"] = _send_signal_bridge(digest["markdown"])
+
+    return digest

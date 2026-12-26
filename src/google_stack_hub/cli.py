@@ -27,6 +27,7 @@ from .gsc import (
     gsc_site_audit,
     gsc_status,
     gsc_submit_sitemap,
+    gsc_weekly_digest,
 )
 from .mcp_server import run_mcp_stdio
 from .server import run_server
@@ -112,6 +113,13 @@ def main(argv: list[str] | None = None) -> int:
     p_gsc_lt.add_argument("--rows", type=int, default=250, help="Max query+page rows to fetch (default 250)")
     p_gsc_lt.add_argument("--regex", default="", help="Override the query regex sent to the API")
     p_gsc_lt.add_argument("--max-position", type=float, default=-1.0, help="Drop queries worse than this avg position (use 15 to isolate true answer gaps)")
+    p_gsc_wd = gsc_sub.add_parser(
+        "weekly-digest",
+        help="Weekly Search Console clicks/impressions delta, branded-query lift, GEO prompts, and sitemap alerts",
+    )
+    p_gsc_wd.add_argument("--days", type=int, default=7, help="Window length in days for current vs previous comparison (default 7)")
+    p_gsc_wd.add_argument("--send-signal", action="store_true", help="POST concise digest to local Signal HTTP bridge (127.0.0.1:8768/api/signal/send)")
+    p_gsc_wd.add_argument("--json", action="store_true", dest="wd_json", help="Emit JSON output")
 
     p_pdf = sub.add_parser(
         "audit-pdf",
@@ -161,6 +169,18 @@ def main(argv: list[str] | None = None) -> int:
                 query_regex=args.regex,
                 max_position=None if args.max_position < 0 else args.max_position,
             )
+        elif gcmd == "weekly-digest":
+            data = gsc_weekly_digest(days=args.days, send_signal=args.send_signal)
+            if args.as_json or getattr(args, "wd_json", False):
+                out = {k: v for k, v in data.items() if k != "markdown"}
+                print(json.dumps(out, indent=2))
+            else:
+                print(data["markdown"])
+                if "signal_delivery" in data:
+                    sd = data["signal_delivery"]
+                    status = "DELIVERED" if sd.get("ok") else f"FAILED ({sd.get('error', sd.get('http_status'))})"
+                    print(f"\nSignal bridge ({sd.get('url')}): {status}")
+            return 0
         else:
             p_gsc.print_help()
             return 0
