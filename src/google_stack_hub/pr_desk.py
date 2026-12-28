@@ -82,14 +82,27 @@ BRAND_EXPERT_BIOS: dict[str, dict[str, Any]] = {
     "nealfrazier": {
         "brand": "Neal Frazier Tech / NullAI",
         "spokesperson": "Neal Frazier",
-        "title": "Founder & AI Systems Engineer, Neal Frazier Tech / NullAI",
+        "title": "Neal Frazier — Founder & AI Systems Engineer, Neal Frazier Tech / NullAI",
         "url": "https://www.nealfrazier.tech",
+        "email": "business@nealfrazier.tech",
         "proof_stats": [
-            "Published the 2026 Hampton Roads & Small Business Website Speed & AI Search Benchmark Study (n=25 live crawls: 84% missing FAQPage, 68% incomplete OpenGraph, 484ms median TTFB).",
-            "Maintains 25+ production web tools, local-first AI workflows, and open-source developer education hubs scoring 96-100 Mobile Lighthouse.",
+            "Shipped NullAI (https://nullai.tech) & Zoth Studio v2: 88 free open-access browser, WebGPU, and CLI developer utilities with zero paywalls.",
+            "Built ZothOS v3.4.0 & ZothOS-Lite: a sovereign local-first Linux OS and 56-model local AI orchestration stack.",
+            "Launched FoundFast (https://foundfast.online): zero-login website speed, Google Search Console GEO, and IndexNow AI search audits backed by a 2026 live US crawl benchmark (84% missing FAQPage schema, 56% lacking LocalBusiness JSON-LD, 484ms median mobile TTFB).",
+            "Released Notified (https://notified.space): 100% offline, zero-network-permission open-source Android notification history app.",
+            "Built 5 free interactive 30-day engineering courses (100 Websites in 30 Days, AI Mastery, Linux Fundamentals, C in 30 Days, CISA/GRC) plus Quest 3S WebXR mixed-reality creative apps and 757 Tech Pro / AI & Coffee live workshops.",
         ],
-        "bio": "Neal Frazier is an AI systems engineer and founder of Neal Frazier Tech (https://www.nealfrazier.tech) and NullAI (https://nullai.tech), building local-first developer tooling, high-speed web infrastructure, and practical AI workflows.",
-        "topics": ["AI Engineering", "Local-First AI", "Web Performance", "Developer Productivity", "Cybersecurity & Linux", "Solo Founders"],
+        "bio": "Neal Frazier (business@nealfrazier.tech) is a Virginia Beach-based solo founder and AI systems engineer behind Neal Frazier Tech (https://www.nealfrazier.tech), NullAI (https://nullai.tech — 88 free open-access developer tools), ZothOS (local-first AI Linux OS), FoundFast (https://foundfast.online), Notified (offline privacy-first Android app), and 5 free 30-day interactive tech courses.",
+        "topics": [
+            "Local-First AI & Linux",
+            "Solo Founders & Rapid Shipping",
+            "Open-Source Developer Tools",
+            "AI Search (GEO) & Web Performance",
+            "Privacy-First Mobile & Offline Apps",
+            "Free Technical Education",
+            "WebXR & Quest 3S Spatial Apps",
+            "Small Business AI Workshops",
+        ],
     },
     "757tech": {
         "brand": "757 Tech Pro",
@@ -258,9 +271,31 @@ def draft_journalist_pitch(
     else:
         short_topic = raw_line
 
-    # Pick the sharpest data point relevant to the query
+    # Pick the sharpest 2026 first-party proof angle relevant to the query and brand
     q_low = query.lower()
-    if any(k in q_low for k in ("ai", "chatgpt", "claude", "gemini", "perplexity", "search", "seo", "google", "overview")):
+    is_neal = brand.lower() == "nealfrazier"
+    if is_neal and any(k in q_low for k in ("local", "linux", "open source", "open-source", "mcp", "agent", "developer", "solo", "bootstrapped", "indie", "ship")):
+        data_quote = (
+            "In 2026 I shipped 88 free browser and CLI developer tools on NullAI (nullai.tech), five free 30-day "
+            "interactive engineering courses, and a local-first AI Linux environment (ZothOS) running 56 local models "
+            "without cloud lock-in. The biggest shift I see among independent builders is moving repetitive workflows "
+            "out of brittle SaaS subscriptions into lightweight, local-first tools and MCP pipelines you actually own."
+        )
+    elif is_neal and any(k in q_low for k in ("privacy", "offline", "android", "mobile", "security", "cyber")):
+        data_quote = (
+            "When I built Notified (notified.space) as an open-source Android notification history app, the hardest "
+            "engineering constraint was shipping with literally zero network permissions so user data can never leave "
+            "the phone. Privacy stops being a marketing claim the moment an app's manifest makes data exfiltration "
+            "architecturally impossible."
+        )
+    elif is_neal and any(k in q_low for k in ("vr", "xr", "webxr", "quest", "spatial", "mixed reality")):
+        data_quote = (
+            "Building mixed-reality creative tools for Meta Quest 3S this year taught me that spatial apps live or die "
+            "on physical accuracy rather than flashy menus — if a 3D sculpture drifts with your wrist or a brush feels "
+            "disconnected from a desk surface, users quit in 30 seconds. Anchoring geometry cleanly in world space "
+            "matters more than adding another dozen features."
+        )
+    elif any(k in q_low for k in ("ai", "chatgpt", "claude", "gemini", "perplexity", "search", "seo", "google", "overview")):
         data_quote = (
             "In our 2026 crawl of active US small-business websites, 84% shipped zero FAQPage structured data and "
             "56% lacked basic LocalBusiness JSON-LD. Because AI answer engines like Google AI Overviews, ChatGPT Search, "
@@ -269,18 +304,26 @@ def draft_journalist_pitch(
         )
     elif any(k in q_low for k in ("speed", "mobile", "lighthouse", "performance", "bounce", "conversion", "website")):
         data_quote = (
-            "Across our live audits of US service businesses, median mobile server response dragged at 484ms before "
-            "counting unoptimized 4-6 MB hero images and blocking scripts. Cutting page weight by 85-90% and moving a "
-            "mobile site from a 45 to a 98+ Lighthouse score removes the friction causing cellular visitors to bounce "
-            "before they ever tap the call button."
+            "Across our live audits of US service businesses in 2026, median mobile server response dragged at 484ms "
+            "before counting unoptimized 4-6 MB hero images and blocking scripts. Cutting page weight by 85-90% and "
+            "moving a mobile site from a 45 to a 98+ Lighthouse score removes the friction causing cellular visitors "
+            "to bounce before they ever tap the call button."
         )
     else:
-        data_quote = (
-            f"From hands-on engineering across 240+ US business websites, the highest-ROI move on '{short_topic}' is "
-            "replacing vague agency retainers with measurable technical fundamentals: sub-second mobile load times, "
-            "verifiable structured data that search and AI engines can parse cleanly, and clear transparent pricing "
-            "buyers can read immediately."
-        )
+        if is_neal:
+            data_quote = (
+                f"Building across 88 free open-access web tools (nullai.tech), a local-first Linux AI stack, "
+                f"five free 30-day technical courses, and live small-business speed audits this year showed me that "
+                f"the highest-leverage move on '{short_topic}' is shipping concrete, verifiable utilities in the open "
+                "instead of hiding basic features behind bloated retainers or paywalls."
+            )
+        else:
+            data_quote = (
+                f"From hands-on engineering across 240+ US business websites, the highest-ROI move on '{short_topic}' is "
+                "replacing vague agency retainers with measurable technical fundamentals: sub-second mobile load times, "
+                "verifiable structured data that search and AI engines can parse cleanly, and clear transparent pricing "
+                "buyers can read immediately."
+            )
 
     subject = f"Source for {short_topic} — {profile['brand']}"
     body = (
