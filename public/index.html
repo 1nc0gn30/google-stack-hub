@@ -748,7 +748,8 @@
       <button class="tab-btn" data-tab="notebooklm" type="button">4. NotebookLM</button>
       <button class="tab-btn" data-tab="colab" type="button">5. Colab Forge</button>
       <button class="tab-btn" data-tab="directory" type="button">6. Google AI Repos (31)</button>
-      <button class="tab-btn" data-tab="pr" type="button">7. FoundFast &amp; PR Autopilot</button>
+      <button class="tab-btn" data-tab="foundfast" type="button">7. FoundFast Studio</button>
+      <button class="tab-btn" data-tab="pr" type="button">8. Digital PR Autopilot</button>
     </nav>
 
     <!-- Tab 1: Cadence -->
@@ -888,7 +889,103 @@ Then:      google-stack gsc sites
       </div>
     </section>
 
-    <!-- Tab 7: FoundFast Ops & Digital PR Autopilot -->
+    <!-- Tab 7: FoundFast Audit Studio -->
+    <section id="tab-foundfast" class="panel">
+      <div class="split-2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="section-head">
+            <h2>FoundFast v2 Deep Audit Generator</h2>
+            <span id="ffAuditSummary" class="cadence-tag">0 audits</span>
+          </div>
+          <p class="hero-copy" style="margin-bottom:12px">
+            Runs live Mobile Google Lighthouse, 10-page internal crawl, per-bot AI Readiness Score (0–100), optional Competitor Benchmark, Before/After Sprint Proof, and auto-matched Search Console GEO regex into a 2-page branded PDF.
+          </p>
+          <div class="form-row">
+            <input id="ffStudioUrl" type="text" placeholder="Target URL (e.g. https://prospectdomain.com)" style="flex:1;min-width:210px" aria-label="Target website URL" />
+            <input id="ffStudioEmail" type="text" placeholder="Client email (optional)" style="max-width:220px" aria-label="Client email" />
+          </div>
+          <div class="form-row">
+            <input id="ffStudioComp" type="text" placeholder="Competitor URL (optional head-to-head)" style="flex:1;min-width:190px" aria-label="Competitor URL" />
+            <select id="ffStudioGsc" aria-label="Search Console property override" style="max-width:240px">
+              <option value="">GSC: Auto-detect verified site</option>
+              <option value="none">GSC: Public snapshot only</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <select id="ffStudioBefore" aria-label="Prior audit JSON for Before/After comparison" style="flex:1;min-width:200px">
+              <option value="">No Before/After comparison (standard audit)</option>
+            </select>
+            <button id="ffStudioRunBtn" class="btn-sm" type="button">Run Deep Audit PDF</button>
+          </div>
+          <div id="ffStudioStatus" class="output-box">Ready. Enter any public URL for a 25-second zero-access audit PDF, or pick a verified GSC site for GEO prompt mining.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>Live Leads Bridge (:8197)</h2>
+            <div style="display:flex;gap:6px">
+              <button id="ffStudioLeadsFfBtn" class="btn-sm" type="button">FoundFast Leads</button>
+              <button id="ffStudioLeadsAllBtn" class="btn-sm btn-ghost" type="button">All Sites</button>
+            </div>
+          </div>
+          <p class="hero-copy" style="margin-bottom:10px">
+            Pulls real submissions from <code>netlify-forms-inbox</code> (:8197). Click any lead to pre-fill the Deep Audit generator on the left.
+          </p>
+          <div id="ffStudioLeadsList" class="issue-list">
+            <div class="output-box">Click "FoundFast Leads" or "All Sites" to load incoming form submissions.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-head">
+          <h2>Client Audit History &amp; 1-Click Thunderbird Delivery</h2>
+          <button id="ffRefreshHistoryBtn" class="btn-sm btn-ghost" type="button">Refresh History</button>
+        </div>
+        <div id="ffHistoryList" class="issue-list">
+          <div class="output-box">Loading stored audits from SQLite...</div>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="section-head">
+            <h2>Zero-Password Client Onboarding (GSC / DNS)</h2>
+            <button id="ffGenOnboardBtn" class="btn-sm" type="button">Generate Instructions</button>
+          </div>
+          <div class="form-row">
+            <input id="ffOnbDomain" type="text" placeholder="clientdomain.com" style="flex:1;min-width:160px" aria-label="Client domain" />
+            <input id="ffOnbName" type="text" placeholder="Client first name" style="max-width:160px" aria-label="Client first name" />
+            <select id="ffOnbTier" aria-label="Onboarding tier" style="max-width:140px">
+              <option value="deep">$149 Deep Audit</option>
+              <option value="sprint">$495 Sprint</option>
+            </select>
+          </div>
+          <textarea id="ffOnbOutput" placeholder="Copy-paste onboarding instructions for read-only Search Console access or 1 DNS TXT record will appear here..." style="min-height:145px"></textarea>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>Step 03 ($495) Sprint Delivery Kit Builder</h2>
+            <button id="ffBuildKitBtn" class="btn-sm" type="button">Generate Kit Files</button>
+          </div>
+          <div class="form-row">
+            <input id="ffKitUrl" type="text" placeholder="https://clientdomain.com" style="flex:1;min-width:170px" aria-label="Sprint kit URL" />
+            <input id="ffKitBiz" type="text" placeholder="Business Name" style="flex:1;min-width:160px" aria-label="Business name" />
+          </div>
+          <div class="form-row">
+            <input id="ffKitCity" type="text" placeholder="Service Area (e.g. Virginia Beach, VA)" style="flex:1;min-width:160px" aria-label="Service area" />
+            <input id="ffKitPhone" type="text" placeholder="Phone (optional)" style="max-width:165px" aria-label="Business phone" />
+          </div>
+          <div class="form-row">
+            <input id="ffKitServices" type="text" placeholder="Core services, comma-separated" aria-label="Core services" />
+          </div>
+          <div id="ffKitOutput" class="output-box">Generates LocalBusiness + FAQPage JSON-LD, AI-crawler robots.txt, /llms.txt, IndexNow key + 4-engine push script, and DELIVERY_HANDOFF.md.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 8: Digital PR Autopilot -->
     <section id="tab-pr" class="panel">
       <div class="split-2" style="margin-bottom:16px">
         <div class="card">
@@ -1562,6 +1659,190 @@ Then:      google-stack gsc sites
     });
 
     document.querySelector('[data-tab="pr"]').addEventListener("click", loadPrOverview);
+
+    async function loadFoundFastStudio() {
+      if (!apiMode) return;
+      fetch("/api/gsc/sites").then(r => r.json()).then(gscRes => {
+        if (gscRes && gscRes.ok && Array.isArray(gscRes.sites)) {
+          const sel = document.getElementById("ffStudioGsc");
+          const curVal = sel.value;
+          sel.innerHTML =
+            '<option value="">GSC: Auto-detect verified site</option>' +
+            '<option value="none">GSC: Public snapshot only</option>' +
+            gscRes.sites.map(s => `<option value="${esc(s.siteUrl)}">${esc(s.siteUrl)}</option>`).join("");
+          if (curVal) sel.value = curVal;
+        }
+      }).catch(() => {});
+
+      const audRes = await fetch("/api/foundfast/audits?limit=30").then(r => r.json()).catch(() => ({ ok: false }));
+
+      if (audRes && audRes.ok) {
+        const sm = audRes.summary || { total: 0, avg_perf: 0, avg_ai_score: 0 };
+        document.getElementById("ffAuditSummary").textContent = `${sm.total} audits · avg Perf ${sm.avg_perf} · AI ${sm.avg_ai_score}`;
+
+        const beforeSel = document.getElementById("ffStudioBefore");
+        const prevBefore = beforeSel.value;
+        beforeSel.innerHTML =
+          '<option value="">No Before/After comparison (standard audit)</option>' +
+          (audRes.audits || [])
+            .filter(a => a.json_path)
+            .map(a => `<option value="${esc(a.json_path)}">#${a.id} ${esc(a.domain)} (${(a.created_at || "").slice(0, 10)} · Perf ${a.perf} / AI ${a.ai_score})</option>`)
+            .join("");
+        if (prevBefore) beforeSel.value = prevBefore;
+
+        const listEl = document.getElementById("ffHistoryList");
+        const audits = audRes.audits || [];
+        if (!audits.length) {
+          listEl.innerHTML = '<div class="output-box">No stored FoundFast audits yet. Run your first Deep Audit PDF above.</div>';
+        } else {
+          listEl.innerHTML = audits.map(a => `
+            <div class="issue-item" style="flex-wrap:wrap;align-items:center">
+              <div style="flex:1;min-width:240px">
+                <strong>#${a.id} ${esc(a.domain)}</strong>
+                <span class="cadence-tag" style="margin-left:6px">${esc(a.tier)}</span>
+                <span class="cadence-tag" style="margin-left:4px">${esc(a.status)}</span>
+                <div class="issue-meta">
+                  Perf ${a.perf} · A11y ${a.a11y} · BP ${a.bp} · SEO ${a.seo} · AI ${a.ai_score}/100 · LCP ${esc(a.lcp || "—")} · ${a.payload_kib} KiB · ${a.pages_crawled}p (${a.broken_links} broken)${a.competitor_host ? ` · vs ${esc(a.competitor_host)}` : ""}
+                </div>
+                <div class="issue-meta">${(a.created_at || "").slice(0, 16).replace("T", " ")}${a.client_email ? ` · ${esc(a.client_email)}` : ""}${a.gsc_site ? ` · GSC: ${esc(a.gsc_site)}` : ""}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${a.pdf_path ? `<a class="btn-sm" href="/api/foundfast/audits/${a.id}/pdf" target="_blank" rel="noopener">Open PDF</a>` : ""}
+                ${a.html_path ? `<a class="btn-sm btn-ghost" href="/api/foundfast/audits/${a.id}/html" target="_blank" rel="noopener">HTML</a>` : ""}
+                <button class="btn-sm btn-ghost ff-deliver-btn" data-id="${a.id}" data-email="${esc(a.client_email || "")}" data-domain="${esc(a.domain)}" type="button">Deliver (Thunderbird)</button>
+                ${a.json_path ? `<button class="btn-sm btn-ghost ff-compare-btn" data-url="${esc(a.url)}" data-json="${esc(a.json_path)}" type="button">Compare After</button>` : ""}
+              </div>
+            </div>
+          `).join("");
+
+          listEl.querySelectorAll(".ff-deliver-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const id = Number(btn.dataset.id);
+              const to = window.prompt(`Send Audit #${id} (${btn.dataset.domain}) via Thunderbird to:`, btn.dataset.email || "");
+              if (to === null) return;
+              const r = await fetch("/api/foundfast/deliver", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ audit_id: id, to_email: to.trim() })
+              }).then(res => res.json());
+              document.getElementById("ffStudioStatus").textContent = r.ok ? r.message : `Delivery error: ${r.error}`;
+              loadFoundFastStudio();
+            });
+          });
+
+          listEl.querySelectorAll(".ff-compare-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              document.getElementById("ffStudioUrl").value = btn.dataset.url;
+              document.getElementById("ffStudioBefore").value = btn.dataset.json;
+              document.getElementById("ffStudioStatus").textContent = `Loaded Before/After Proof target: ${btn.dataset.url}. Click "Run Deep Audit PDF" to generate verified lift report.`;
+            });
+          });
+        }
+      }
+    }
+
+    async function loadStudioLeads(allSites) {
+      const el = document.getElementById("ffStudioLeadsList");
+      el.innerHTML = '<div class="output-box">Fetching submissions from netlify-forms-inbox (:8197)...</div>';
+      const r = await fetch(`/api/foundfast/leads?all=${allSites ? "1" : "0"}&limit=12`).then(res => res.json()).catch(e => ({ ok: false, error: e.message }));
+      if (!r.ok) {
+        el.innerHTML = `<div class="output-box">Leads error: ${esc(r.error)}</div>`;
+        return;
+      }
+      if (!r.leads || !r.leads.length) {
+        el.innerHTML = `<div class="output-box">No ${allSites ? "" : "FoundFast "}submissions yet. Form is live at https://foundfast.online/#request-audit</div>`;
+        return;
+      }
+      el.innerHTML = r.leads.map(l => `
+        <div class="issue-item" style="align-items:center">
+          <div style="min-width:0;flex:1">
+            <strong>${esc(l.website_url || l.site_name)}</strong>
+            <div class="issue-meta">${(l.created_at || "").slice(0, 16)} · ${esc(l.email || "(no email)")} · ${esc(l.tier || l.form_name)}</div>
+          </div>
+          ${l.website_url ? `<button class="btn-sm ff-use-lead-btn" data-url="${esc(l.website_url)}" data-email="${esc(l.email || "")}" type="button">Audit Lead</button>` : ""}
+        </div>
+      `).join("");
+      el.querySelectorAll(".ff-use-lead-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("ffStudioUrl").value = btn.dataset.url;
+          document.getElementById("ffStudioEmail").value = btn.dataset.email;
+          document.getElementById("ffStudioStatus").textContent = `Loaded lead ${btn.dataset.url} (${btn.dataset.email}). Click "Run Deep Audit PDF".`;
+        });
+      });
+    }
+
+    document.querySelector('[data-tab="foundfast"]').addEventListener("click", loadFoundFastStudio);
+    document.getElementById("ffRefreshHistoryBtn").addEventListener("click", loadFoundFastStudio);
+    document.getElementById("ffStudioLeadsFfBtn").addEventListener("click", () => loadStudioLeads(false));
+    document.getElementById("ffStudioLeadsAllBtn").addEventListener("click", () => loadStudioLeads(true));
+
+    document.getElementById("ffStudioRunBtn").addEventListener("click", async () => {
+      const url = document.getElementById("ffStudioUrl").value.trim();
+      const box = document.getElementById("ffStudioStatus");
+      if (!url) { box.textContent = "Enter a target URL first (e.g. https://foundfast.online)."; return; }
+      box.textContent = `Running FoundFast v2 Deep Audit for ${url} (multi-page crawl + Mobile Lighthouse + AI score + PDF)...`;
+      const r = await fetch("/api/audit-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url,
+          brand: "foundfast",
+          client_email: document.getElementById("ffStudioEmail").value.trim(),
+          competitor_url: document.getElementById("ffStudioComp").value.trim(),
+          gsc_site: document.getElementById("ffStudioGsc").value,
+          compare_before: document.getElementById("ffStudioBefore").value,
+        })
+      }).then(res => res.json()).catch(e => ({ ok: false, error: e.message }));
+      if (r.ok) {
+        const sc = r.lighthouse_scores || {};
+        const ai = r.ai_readiness || {};
+        box.textContent =
+          `OK! Audit #${r.audit_id} saved -> ${r.pdf_path}\n` +
+          `Scores: Perf ${sc.performance} / A11y ${sc.accessibility} / BP ${sc.best_practices} / SEO ${sc.seo} / AI ${ai.score} (${ai.grade})\n` +
+          `GSC: ${r.gsc_site || "none"} (${r.gsc_prompts_found} prompts) | Pages: ${(r.subpages || {}).pages_crawled || 1} (${(r.subpages || {}).broken_count || 0} broken)`;
+        loadFoundFastStudio();
+      } else {
+        box.textContent = `Audit error: ${r.error}`;
+      }
+    });
+
+    document.getElementById("ffGenOnboardBtn").addEventListener("click", async () => {
+      const domain = document.getElementById("ffOnbDomain").value.trim();
+      const out = document.getElementById("ffOnbOutput");
+      if (!domain) { out.value = "Enter a client domain first (e.g. clientbusiness.com)."; return; }
+      const r = await fetch("/api/foundfast/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          domain,
+          client_name: document.getElementById("ffOnbName").value.trim(),
+          tier: document.getElementById("ffOnbTier").value
+        })
+      }).then(res => res.json());
+      out.value = r.ok ? `Subject: ${r.subject}\n\n${r.instructions}` : `Error: ${r.error}`;
+    });
+
+    document.getElementById("ffBuildKitBtn").addEventListener("click", async () => {
+      const url = document.getElementById("ffKitUrl").value.trim();
+      const biz = document.getElementById("ffKitBiz").value.trim();
+      const box = document.getElementById("ffKitOutput");
+      if (!url || !biz) { box.textContent = "Enter both Client URL and Business Name."; return; }
+      const services = document.getElementById("ffKitServices").value.split(",").map(s => s.trim()).filter(Boolean);
+      const r = await fetch("/api/foundfast/sprint-kit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url,
+          business_name: biz,
+          city: document.getElementById("ffKitCity").value.trim() || "United States",
+          phone: document.getElementById("ffKitPhone").value.trim(),
+          services
+        })
+      }).then(res => res.json());
+      box.textContent = r.ok
+        ? `OK! Step 03 Sprint Kit generated -> ${r.kit_dir}\nIndexNow Key: ${r.indexnow_key}\nFiles: ${(r.files || []).join(", ")}`
+        : `Error: ${r.error}`;
+    });
     document.getElementById("copySolBtn").addEventListener("click", async (e) => {
       try {
         await navigator.clipboard.writeText("GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK");

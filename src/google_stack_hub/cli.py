@@ -8,7 +8,13 @@ import sys
 
 from . import __version__
 from .client_audit import generate_client_audit_pdf
-from .foundfast_ops import fetch_foundfast_leads, generate_sprint_kit
+from .foundfast_ops import (
+    AuditStore,
+    deliver_audit_thunderbird,
+    fetch_foundfast_leads,
+    generate_client_onboarding,
+    generate_sprint_kit,
+)
 from .pr_desk import BRAND_EXPERT_BIOS, PR_PLATFORMS, PRStore, draft_journalist_pitch
 from .pr_autopilot import (
     MAIL_PROVIDER_PRESETS,
@@ -139,15 +145,36 @@ def main(argv: list[str] | None = None) -> int:
 
     p_pdf = sub.add_parser(
         "audit-pdf",
-        help="Generate a branded 2-page client Deep Audit PDF (live crawl + Mobile Lighthouse + optional GSC GEO regex)",
+        help="Generate a branded 2-page client Deep Audit PDF (multi-page crawl + AI score + Lighthouse + GSC + Competitor + Before/After)",
     )
     p_pdf.add_argument("url", help="Target website URL (e.g. https://example.com)")
-    p_pdf.add_argument("--gsc-site", default="", help="Optional verified Search Console property (e.g. sc-domain:757tech.pro)")
+    p_pdf.add_argument("--gsc-site", default="", help="Verified Search Console property (auto-detected if omitted; pass 'none' to disable)")
+    p_pdf.add_argument("--competitor", default="", help="Optional competitor URL for side-by-side Speed & AI Visibility benchmark")
+    p_pdf.add_argument("--compare-before", default="", help="Optional prior FoundFast audit .json path to render Before -> After Sprint Proof")
+    p_pdf.add_argument("--client-email", default="", help="Optional client email to save with the audit record")
     p_pdf.add_argument("--out-dir", default=None, help="Output directory for PDF/HTML/JSON (default ~/NullAITech/client-audits)")
     p_pdf.add_argument("--days", type=int, default=90, help="GSC lookback window in days (default 90)")
     p_pdf.add_argument("--brand", choices=["foundfast", "757tech"], default="foundfast", help="PDF report branding profile (default: foundfast)")
     p_pdf.add_argument("--offer-url", default="", help="Optional custom QR destination URL")
     p_pdf.add_argument("--skip-lighthouse", action="store_true", help="Skip Lighthouse for quick crawl-only preview")
+
+    # FoundFast Audit History, Delivery & Client Onboarding
+    p_auds = sub.add_parser("audits", help="List stored FoundFast client audits from SQLite history")
+    p_auds.add_argument("--domain", default="", help="Filter by domain substring")
+    p_auds.add_argument("--status", default="", help="Filter by status (audited | sent | booked_deep | sprint_in_progress | delivered)")
+    p_auds.add_argument("--limit", type=int, default=30)
+
+    p_deliv = sub.add_parser("deliver", help="Open a pre-filled Thunderbird delivery email with the client's Audit PDF attached")
+    p_deliv.add_argument("audit_id", type=int, help="Audit ID from `google-stack audits`")
+    p_deliv.add_argument("--to", default="", help="Recipient email address")
+    p_deliv.add_argument("--name", default="", help="Client first name")
+    p_deliv.add_argument("--note", default="", help="Optional custom note to insert")
+    p_deliv.add_argument("--dry-run", action="store_true", help="Preview email text without opening Thunderbird")
+
+    p_onb = sub.add_parser("onboarding", help="Generate zero-password GSC / DNS TXT client onboarding instructions")
+    p_onb.add_argument("domain", help="Client domain (e.g. clientbusiness.com)")
+    p_onb.add_argument("--name", default="", help="Client first name")
+    p_onb.add_argument("--tier", choices=["deep", "sprint"], default="deep")
 
     # FoundFast Live Leads Bridge (netlify-forms-inbox :8197)
     p_leads = sub.add_parser("leads", help="Pull live FoundFast snapshot leads from netlify-forms-inbox (:8197)")
@@ -305,18 +332,78 @@ def main(argv: list[str] | None = None) -> int:
             skip_lighthouse=args.skip_lighthouse,
             brand=args.brand,
             offer_url=args.offer_url,
+            competitor_url=args.competitor,
+            compare_before=args.compare_before,
+            client_email=args.client_email,
         )
         if args.as_json:
             print(json.dumps(res, indent=2))
             return 0 if res.get("ok") else 1
         if res.get("ok"):
             sc = res.get("lighthouse_scores", {})
-            print(f"[OK] Generated 2-page Client Deep Audit PDF -> {res['pdf_path']}")
-            print(f"     Host: {res['host']} | Lighthouse: Perf {sc.get('performance', 0)} / A11y {sc.get('accessibility', 0)} / BP {sc.get('best_practices', 0)} / SEO {sc.get('seo', 0)}")
-            print(f"     Roadmap Actions: {res['roadmap_count']} | GSC GEO Prompts: {res['gsc_prompts_found']}")
+            ai = res.get("ai_readiness") or {}
+            subp = res.get("subpages") or {}
+            print(f"[OK] Audit #{res.get('audit_id')} -> {res['pdf_path']}")
+            print(
+                f"     Host: {res['host']} | Tier: {res.get('tier')} | GSC: {res.get('gsc_site') or 'none'}"
+            )
+            print(
+                f"     Scores: Perf {sc.get('performance', 0)} / A11y {sc.get('accessibility', 0)} / "
+                f"BP {sc.get('best_practices', 0)} / SEO {sc.get('seo', 0)} / AI {ai.get('score', 0)} ({ai.get('grade', '-')})"
+            )
+            print(
+                f"     Crawl: {subp.get('pages_crawled', 1)} pages | {subp.get('broken_count', 0)} broken | "
+                f"Roadmap: {res['roadmap_count']} | GSC Prompts: {res['gsc_prompts_found']}"
+            )
+            if res.get("competitor"):
+                cp = res["competitor"]
+                print(f"     Competitor: {cp['host']} (Perf {cp['scores'].get('performance', 0)} / AI {cp['ai_score']})")
             return 0
         print(f"[ERR] Audit PDF failed: {res.get('error', 'unknown error')}", file=sys.stderr)
         return 1
+
+    if args.cmd == "audits":
+        data = AuditStore().list_audits(domain=args.domain, status=args.status, limit=args.limit)
+        if args.as_json:
+            print(json.dumps(data, indent=2))
+            return 0
+        sm = data["summary"]
+        print(f"FoundFast Audit History: {sm['total']} audits | Avg Perf {sm['avg_perf']} | Avg AI Readiness {sm['avg_ai_score']}")
+        for a in data["audits"]:
+            print(
+                f"  #{a['id']:<3d} [{a['status']:<10s}] {a['domain']:<28s} "
+                f"Perf {a['perf']:>3d} | SEO {a['seo']:>3d} | AI {a['ai_score']:>3d} | "
+                f"Pages {a['pages_crawled']} | {a['created_at'][:10]}"
+            )
+        return 0
+
+    if args.cmd == "deliver":
+        res = deliver_audit_thunderbird(
+            args.audit_id,
+            to_email=args.to,
+            recipient_name=args.name,
+            custom_note=args.note,
+            dry_run=args.dry_run,
+        )
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+            return 0 if res.get("ok") else 1
+        if not res.get("ok"):
+            print(f"[ERR] {res.get('error')}", file=sys.stderr)
+            return 1
+        if res.get("dry_run"):
+            print(f"[DRY-RUN] To: {res['to'] or '(none)'}\nSubject: {res['subject']}\nAttachment: {res['attachment']}\n\n{res['body']}")
+        else:
+            print(f"[OK] {res['message']}")
+        return 0
+
+    if args.cmd == "onboarding":
+        res = generate_client_onboarding(args.domain, client_name=args.name, tier=args.tier)
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+            return 0
+        print(f"Subject: {res['subject']}\n\n{res['instructions']}")
+        return 0
 
     if args.cmd == "leads":
         res = fetch_foundfast_leads(include_all_sites=args.all_sites, limit=args.limit)

@@ -1,17 +1,20 @@
-"""60-Second Automated Client Website Audit & Branded PDF Generator.
+"""FoundFast v2.0 Client Website Deep Audit & Branded PDF Generator.
 
 Combines:
-- Live HTML / Technical SEO / Schema.org / robots.txt / sitemap.xml crawl
-- Real headless Mobile Google Lighthouse audit (Performance, A11y, BP, SEO, CWV)
-- Optional live Google Search Console GEO Regex (^(\\S+\\s+){7,}\\S+$) prompt mining
-- Print-ready 2-page US Letter PDF rendered via headless Google Chrome
+- Live HTML / Technical SEO / Schema.org / robots.txt / sitemap.xml / llms.txt crawl
+- Multi-page internal crawl (up to 10 pages): broken links, redirect chains, duplicate titles, thin pages
+- Per-bot AI Search & GEO Readiness Score (0-100): GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot
+- Real headless Mobile Google Lighthouse audit (Performance, A11y, BP, SEO, CWV, Opportunities)
+- Auto-matched or explicit Google Search Console GEO Regex (^(\\S+\\s+){7,}\\S+$) prompt mining
+- Optional Head-to-Head Competitor Benchmark (--competitor)
+- Optional Before vs. After Sprint Proof Banner (--compare-before)
+- Persistent SQLite Audit History auto-logging + print-ready 2-page US Letter PDF
 """
 
 from __future__ import annotations
 
 import html
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -20,14 +23,26 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Any
 
-from .gsc import gsc_list_sitemaps, gsc_long_tail_queries
+from .foundfast_ops import AuditStore
+from .gsc import gsc_list_sitemaps, gsc_list_sites, gsc_long_tail_queries
 
 DEFAULT_AUDIT_OUT_DIR = Path.home() / "NullAITech" / "client-audits"
-USER_AGENT = "GoogleStackHub-AuditBot/1.0 (+https://757tech.pro)"
+USER_AGENT = "FoundFast-AuditBot/2.0 (+https://foundfast.online)"
+
+AI_BOTS = [
+    "GPTBot",
+    "OAI-SearchBot",
+    "ClaudeBot",
+    "PerplexityBot",
+    "Google-Extended",
+    "Applebot",
+    "Bingbot",
+]
 
 BRAND_PROFILES: dict[str, dict[str, str]] = {
     "757tech": {
@@ -60,7 +75,7 @@ def _normalize_url(raw: str) -> str:
     return raw
 
 
-def _fetch_text(url: str, timeout: int = 15) -> tuple[int, str, dict[str, str], str]:
+def _fetch_text(url: str, timeout: int = 12) -> tuple[int, str, dict[str, str], str]:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -83,20 +98,219 @@ def _extract_attr(tag: str, attr: str) -> str:
     return html.unescape((m.group(1) or m.group(2) or m.group(3) or "").strip())
 
 
-def crawl_site_signals(url: str) -> dict[str, Any]:
-    """Crawl target URL, robots.txt, and sitemap.xml for real SEO/AEO signals."""
+def _visible_word_count(html_body: str) -> int:
+    cleaned = re.sub(r"<(script|style|noscript|svg)[^>]*>[\s\S]*?</\1>", " ", html_body, flags=re.IGNORECASE)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", cleaned))
+    return len(re.findall(r"\b[A-Za-z0-9]{2,}\b", text))
+
+
+def _parse_robots_matrix(robots_body: str) -> dict[str, str]:
+    """Parse robots.txt rules per AI & search crawler: 'allowed', 'blocked', or 'implicit'."""
+    if not robots_body.strip():
+        return {bot: "implicit" for bot in AI_BOTS}
+
+    blocks: list[tuple[list[str], list[tuple[str, str]]]] = []
+    cur_agents: list[str] = []
+    cur_rules: list[tuple[str, str]] = []
+    for raw_line in robots_body.splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        if not line or ":" not in line:
+            continue
+        k, v = [p.strip() for p in line.split(":", 1)]
+        kl = k.lower()
+        if kl == "user-agent":
+            if cur_rules and cur_agents:
+                blocks.append((cur_agents, cur_rules))
+                cur_agents = []
+                cur_rules = []
+            cur_agents.append(v.lower())
+        elif kl in ("allow", "disallow"):
+            cur_rules.append((kl, v))
+    if cur_agents:
+        blocks.append((cur_agents, cur_rules))
+
+    def eval_rules(rules: list[tuple[str, str]]) -> str | None:
+        root_disallowed = any(act == "disallow" and val == "/" for act, val in rules)
+        root_allowed = any(act == "allow" and val == "/" for act, val in rules)
+        if root_disallowed and not root_allowed:
+            return "blocked"
+        if root_allowed or any(act == "disallow" and val == "" for act, val in rules):
+            return "allowed"
+        return None
+
+    wildcard_state = "implicit"
+    for agents, rules in blocks:
+        if "*" in agents:
+            st = eval_rules(rules)
+            if st:
+                wildcard_state = st
+
+    matrix: dict[str, str] = {}
+    for bot in AI_BOTS:
+        bl = bot.lower()
+        matched = None
+        for agents, rules in blocks:
+            if bl in agents:
+                matched = eval_rules(rules) or "allowed"
+        matrix[bot] = matched if matched is not None else wildcard_state
+    return matrix
+
+
+def _crawl_single_subpage(url: str) -> dict[str, Any]:
+    status, final_url, _, body = _fetch_text(url, timeout=8)
+    m_title = re.search(r"<title[^>]*>(.*?)</title>", body, re.IGNORECASE | re.DOTALL)
+    title = html.unescape(re.sub(r"\s+", " ", m_title.group(1)).strip()) if m_title else ""
+    has_desc = bool(re.search(r'<meta[^>]+name\s*=\s*["\']description["\'][^>]+content\s*=\s*["\'][^"\']+', body, re.IGNORECASE))
+    h1_count = len(re.findall(r"<h1\b[^>]*>", body, re.IGNORECASE))
+    words = _visible_word_count(body) if status == 200 else 0
+    redirected = final_url.rstrip("/") != url.rstrip("/") and status == 200
+    return {
+        "url": url,
+        "final_url": final_url,
+        "status": status,
+        "title": title,
+        "has_meta_desc": has_desc,
+        "h1_count": h1_count,
+        "words": words,
+        "redirected": redirected,
+    }
+
+
+def crawl_subpages(origin: str, homepage_url: str, homepage_title: str, sitemap_locs: list[str], homepage_body: str, max_pages: int = 10) -> dict[str, Any]:
+    """Concurrently audit up to 10 internal sitemap/nav pages for broken links, duplicates & thin pages."""
+    host = urllib.parse.urlparse(origin).netloc.lower()
+    candidates: list[str] = []
+    seen = {homepage_url.rstrip("/")}
+
+    def _add(u: str) -> None:
+        if not u:
+            return
+        full = urllib.parse.urljoin(origin + "/", u)
+        p = urllib.parse.urlparse(full)
+        if p.scheme not in ("http", "https") or p.netloc.lower() != host:
+            return
+        if re.search(r"\.(png|jpe?g|webp|gif|svg|pdf|xml|txt|zip|mp4|webm|css|js|ico|woff2?)$", p.path, re.IGNORECASE):
+            return
+        clean = f"{p.scheme}://{p.netloc}{p.path or '/'}"
+        key = clean.rstrip("/")
+        if key not in seen:
+            seen.add(key)
+            candidates.append(clean)
+
+    for loc in sitemap_locs:
+        _add(loc)
+    for m in re.finditer(r'<a\b[^>]+href\s*=\s*(?:"([^"#?]+)"|\'([^\'#?]+)\')', homepage_body, re.IGNORECASE):
+        _add(m.group(1) or m.group(2) or "")
+
+    targets = candidates[: max(0, max_pages - 1)]
+    results: list[dict[str, Any]] = []
+    if targets:
+        with ThreadPoolExecutor(max_workers=5) as ex:
+            results = list(ex.map(_crawl_single_subpage, targets))
+
+    broken = [r for r in results if r["status"] == 0 or r["status"] >= 400]
+    redirects = [r for r in results if r["redirected"]]
+    missing_desc = [r for r in results if r["status"] == 200 and not r["has_meta_desc"]]
+    missing_h1 = [r for r in results if r["status"] == 200 and r["h1_count"] == 0]
+    thin = [r for r in results if r["status"] == 200 and r["words"] < 180]
+
+    title_counts: dict[str, int] = {}
+    if homepage_title:
+        title_counts[homepage_title.lower()] = 1
+    for r in results:
+        if r["status"] == 200 and r["title"]:
+            k = r["title"].lower()
+            title_counts[k] = title_counts.get(k, 0) + 1
+    duplicate_titles = [t for t, cnt in title_counts.items() if cnt > 1]
+
+    return {
+        "pages_crawled": 1 + len(results),
+        "broken_count": len(broken),
+        "broken_urls": [f"{r['url']} ({r['status']})" for r in broken[:5]],
+        "redirect_count": len(redirects),
+        "duplicate_title_count": len(duplicate_titles),
+        "missing_meta_desc_count": len(missing_desc),
+        "missing_h1_count": len(missing_h1),
+        "thin_page_count": len(thin),
+        "sample_pages": results[:8],
+    }
+
+
+def compute_ai_readiness(crawl: dict[str, Any]) -> dict[str, Any]:
+    """Deterministic 0-100 AI Search & GEO Citation Readiness Score."""
+    bot_matrix = crawl.get("ai_bot_matrix") or {}
+    blocked_bots = [b for b, st in bot_matrix.items() if st == "blocked"]
+    explicit_allowed = sum(1 for b in ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended") if bot_matrix.get(b) == "allowed")
+
+    # 1. AI Bot Access (25 pts)
+    if blocked_bots:
+        bot_pts = max(0, 10 - 4 * len(blocked_bots))
+    elif explicit_allowed >= 4:
+        bot_pts = 25
+    elif crawl.get("robots_ok"):
+        bot_pts = 18
+    else:
+        bot_pts = 10
+
+    # 2. /llms.txt AI Knowledge Manifest (18 pts)
+    llms_pts = 18 if crawl.get("has_llms_txt") else 0
+
+    # 3. Schema.org JSON-LD Graph (22 pts)
+    types = set(crawl.get("schema_types") or [])
+    schema_pts = 0
+    if crawl.get("has_local_schema") or any(t in types for t in ("Organization", "WebApplication", "SoftwareApplication", "Service", "WebSite")):
+        schema_pts += 10
+    if "FAQPage" in types:
+        schema_pts += 8
+    if len(types) >= 3:
+        schema_pts += 4
+
+    # 4. XML Sitemap & IndexNow / Freshness (15 pts)
+    sm_pts = 10 if crawl.get("sitemap_ok") else 0
+    if crawl.get("robots_has_sitemap"):
+        sm_pts += 5
+
+    # 5. Direct-Answer Content Clarity & Meta (20 pts)
+    clarity_pts = 0
+    if 30 <= crawl.get("title_len", 0) <= 65:
+        clarity_pts += 5
+    if 110 <= crawl.get("meta_description_len", 0) <= 165:
+        clarity_pts += 5
+    if crawl.get("h1_count") == 1 and crawl.get("word_count", 0) >= 250:
+        clarity_pts += 5
+    if crawl.get("canonical") and crawl.get("og_complete"):
+        clarity_pts += 5
+
+    total = min(100, bot_pts + llms_pts + schema_pts + sm_pts + clarity_pts)
+    grade = "A+" if total >= 95 else ("A" if total >= 88 else ("B" if total >= 74 else ("C" if total >= 55 else "D")))
+    return {
+        "score": total,
+        "grade": grade,
+        "blocked_bots": blocked_bots,
+        "explicit_ai_bots_allowed": explicit_allowed,
+        "breakdown": {
+            "ai_crawlers": bot_pts,
+            "llms_txt": llms_pts,
+            "schema_graph": schema_pts,
+            "sitemap_indexing": sm_pts,
+            "answer_clarity": clarity_pts,
+        },
+    }
+
+
+def crawl_site_signals(url: str, crawl_internal: bool = True) -> dict[str, Any]:
+    """Crawl target URL, robots.txt, sitemap.xml, llms.txt, and up to 10 internal pages."""
     norm_url = _normalize_url(url)
     parsed = urllib.parse.urlparse(norm_url)
     origin = f"{parsed.scheme}://{parsed.netloc}"
 
     status, final_url, headers, body = _fetch_text(norm_url)
     html_bytes = len(body.encode("utf-8"))
+    word_count = _visible_word_count(body) if status == 200 else 0
 
-    # Title
     m_title = re.search(r"<title[^>]*>(.*?)</title>", body, re.IGNORECASE | re.DOTALL)
     title = html.unescape(re.sub(r"\s+", " ", m_title.group(1)).strip()) if m_title else ""
 
-    # Meta tags
     meta_desc = ""
     has_viewport = False
     og_tags: dict[str, str] = {}
@@ -115,7 +329,6 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
         if name.startswith("twitter:") and content:
             twitter_tags[name] = content
 
-    # Canonical
     canonical = ""
     for m_link in re.finditer(r"<link\b[^>]*>", body, re.IGNORECASE):
         tag = m_link.group(0)
@@ -123,23 +336,17 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
             canonical = _extract_attr(tag, "href")
             break
 
-    # H1s
     h1s = [
         html.unescape(re.sub(r"<[^>]+>", " ", m.group(1))).strip()
         for m in re.finditer(r"<h1\b[^>]*>(.*?)</h1>", body, re.IGNORECASE | re.DOTALL)
     ]
     h1s = [re.sub(r"\s+", " ", h) for h in h1s if h.strip()]
 
-    # Images & missing alt
     img_tags = re.findall(r"<img\b[^>]*>", body, re.IGNORECASE)
-    imgs_missing_alt = 0
-    for tag in img_tags:
-        if not re.search(r'\balt\s*=\s*(?:"[^"]+"|\'[^\']+\')', tag, re.IGNORECASE):
-            # Allow decorative alt="" only? Flag missing or empty alt for audit visibility
-            if not re.search(r'\balt\s*=', tag, re.IGNORECASE):
-                imgs_missing_alt += 1
+    imgs_missing_alt = sum(
+        1 for tag in img_tags if not re.search(r"\balt\s*=", tag, re.IGNORECASE)
+    )
 
-    # Schema.org JSON-LD types
     schema_types: list[str] = []
     for m_ld in re.finditer(
         r'<script[^>]+type\s*=\s*["\']application/ld\+json["\'][^>]*>(.*?)</script>',
@@ -164,19 +371,12 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
             schema_types.append("INVALID_JSON_LD")
     schema_types = list(dict.fromkeys(schema_types))
 
-    # robots.txt
     robots_status, _, _, robots_body = _fetch_text(f"{origin}/robots.txt", timeout=10)
     robots_ok = robots_status == 200 and len(robots_body.strip()) > 0
     robots_has_sitemap = bool(re.search(r"^sitemap:\s*https?://", robots_body, re.IGNORECASE | re.MULTILINE))
-    ai_bots_blocked = bool(
-        re.search(
-            r"user-agent:\s*(gptbot|claudebot|perplexitybot)[\s\S]{0,80}?disallow:\s*/\s*$",
-            robots_body,
-            re.IGNORECASE | re.MULTILINE,
-        )
-    )
+    ai_bot_matrix = _parse_robots_matrix(robots_body if robots_ok else "")
+    ai_bots_blocked = any(st == "blocked" for st in ai_bot_matrix.values())
 
-    # sitemap.xml (or sitemap-index.xml — follow sitemapindex children to count real URLs)
     sitemap_url = f"{origin}/sitemap.xml"
     sm_status, _, _, sm_body = _fetch_text(sitemap_url, timeout=10)
     if sm_status != 200 or "<loc>" not in sm_body.lower():
@@ -184,7 +384,7 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
         if alt_status == 200 and "<loc>" in alt_body.lower():
             sitemap_url = f"{origin}/sitemap-index.xml"
             sm_status, sm_body = alt_status, alt_body
-    sitemap_urls = 0
+    sitemap_locs: list[str] = []
     if sm_status == 200:
         try:
             root = ET.fromstring(sm_body.encode("utf-8"))
@@ -195,15 +395,15 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
                     if c_st == 200:
                         try:
                             c_root = ET.fromstring(c_body.encode("utf-8"))
-                            sitemap_urls += sum(1 for el in c_root.iter() if el.tag.endswith("loc") and el.text)
+                            sitemap_locs.extend(el.text.strip() for el in c_root.iter() if el.tag.endswith("loc") and el.text)
                         except Exception:
-                            sitemap_urls += len(re.findall(r"<loc>", c_body, re.IGNORECASE))
+                            sitemap_locs.extend(re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", c_body, re.IGNORECASE))
             else:
-                sitemap_urls = sum(1 for el in root.iter() if el.tag.endswith("loc") and el.text)
+                sitemap_locs = [el.text.strip() for el in root.iter() if el.tag.endswith("loc") and el.text]
         except Exception:
-            sitemap_urls = len(re.findall(r"<loc>", sm_body, re.IGNORECASE))
+            sitemap_locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sm_body, re.IGNORECASE)
+    sitemap_urls = len(sitemap_locs)
 
-    # llms.txt check (AI answer-engine manifest)
     llms_status, _, _, llms_body = _fetch_text(f"{origin}/llms.txt", timeout=8)
     has_llms_txt = llms_status == 200 and len(llms_body.strip()) > 30 and "<html" not in llms_body[:200].lower()
 
@@ -214,13 +414,30 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
     }
     has_local_schema = any(t in local_types for t in schema_types)
 
-    return {
+    subpages = (
+        crawl_subpages(origin, final_url, title, sitemap_locs, body, max_pages=10)
+        if crawl_internal and status == 200
+        else {
+            "pages_crawled": 1,
+            "broken_count": 0,
+            "broken_urls": [],
+            "redirect_count": 0,
+            "duplicate_title_count": 0,
+            "missing_meta_desc_count": 0,
+            "missing_h1_count": 0,
+            "thin_page_count": 0,
+            "sample_pages": [],
+        }
+    )
+
+    result: dict[str, Any] = {
         "input_url": norm_url,
         "final_url": final_url,
         "origin": origin,
         "host": parsed.netloc,
         "http_status": status,
         "html_bytes": html_bytes,
+        "word_count": word_count,
         "title": title,
         "title_len": len(title),
         "meta_description": meta_desc,
@@ -241,6 +458,7 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
         "robots_ok": robots_ok,
         "robots_has_sitemap": robots_has_sitemap,
         "ai_bots_blocked": ai_bots_blocked,
+        "ai_bot_matrix": ai_bot_matrix,
         "sitemap_url": sitemap_url,
         "sitemap_ok": sm_status == 200 and sitemap_urls > 0,
         "sitemap_url_count": sitemap_urls,
@@ -249,7 +467,10 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
             "x_frame_options": "x-frame-options" in headers,
             "x_content_type_options": "x-content-type-options" in headers,
         },
+        "subpages": subpages,
     }
+    result["ai_readiness"] = compute_ai_readiness(result)
+    return result
 
 
 def run_lighthouse_mobile(url: str, timeout: int = 120) -> dict[str, Any]:
@@ -284,7 +505,6 @@ def run_lighthouse_mobile(url: str, timeout: int = 120) -> dict[str, Any]:
             return int(round(raw * 100)) if isinstance(raw, (int, float)) else 0
 
         total_bytes = audits.get("total-byte-weight", {}).get("numericValue") or 0
-        # Collect concrete failing audits / opportunities
         opportunities: list[dict[str, str]] = []
         check_ids = [
             "render-blocking-resources",
@@ -345,6 +565,27 @@ def run_lighthouse_mobile(url: str, timeout: int = 120) -> dict[str, Any]:
         out_path.unlink(missing_ok=True)
 
 
+def auto_detect_gsc_site(host: str) -> str:
+    """Match target domain against locally verified Google Search Console properties."""
+    clean = host.lower().removeprefix("www.")
+    try:
+        res = gsc_list_sites()
+        sites = [s.get("siteUrl", "") for s in (res.get("sites") or [])]
+    except Exception:
+        return ""
+    if f"sc-domain:{clean}" in sites:
+        return f"sc-domain:{clean}"
+    for candidate in (f"https://{host.lower()}/", f"https://{clean}/", f"https://www.{clean}/"):
+        if candidate in sites:
+            return candidate
+    parts = clean.split(".")
+    if len(parts) > 2:
+        apex = ".".join(parts[-2:])
+        if f"sc-domain:{apex}" in sites:
+            return f"sc-domain:{apex}"
+    return ""
+
+
 def fetch_gsc_geo_data(gsc_site: str, days: int = 90) -> dict[str, Any]:
     """Pull real 8+ word and 5+ word GEO prompt queries from Google Search Console."""
     try:
@@ -367,18 +608,66 @@ def fetch_gsc_geo_data(gsc_site: str, days: int = 90) -> dict[str, Any]:
         return {"ok": False, "site_url": gsc_site, "error": str(exc)}
 
 
+def compute_before_after_diff(before_json_path: str, current_crawl: dict[str, Any], current_lh: dict[str, Any]) -> dict[str, Any] | None:
+    """Load an earlier FoundFast audit JSON and compute exact Before -> After lift."""
+    p = Path(before_json_path).expanduser()
+    if not p.is_file():
+        return None
+    try:
+        prev = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+    prev_sc = (prev.get("lighthouse") or {}).get("scores") or {}
+    cur_sc = (current_lh or {}).get("scores") or {}
+    prev_cwv = (prev.get("lighthouse") or {}).get("cwv") or {}
+    cur_cwv = (current_lh or {}).get("cwv") or {}
+    prev_ai = ((prev.get("crawl") or {}).get("ai_readiness") or {}).get("score")
+    if prev_ai is None:
+        prev_ai = compute_ai_readiness(prev.get("crawl") or {}).get("score", 0)
+    cur_ai = (current_crawl.get("ai_readiness") or {}).get("score", 0)
+
+    return {
+        "before_date": prev.get("generated_on", "Prior"),
+        "perf_before": int(prev_sc.get("performance", 0)),
+        "perf_after": int(cur_sc.get("performance", 0)),
+        "perf_delta": int(cur_sc.get("performance", 0)) - int(prev_sc.get("performance", 0)),
+        "a11y_before": int(prev_sc.get("accessibility", 0)),
+        "a11y_after": int(cur_sc.get("accessibility", 0)),
+        "a11y_delta": int(cur_sc.get("accessibility", 0)) - int(prev_sc.get("accessibility", 0)),
+        "seo_before": int(prev_sc.get("seo", 0)),
+        "seo_after": int(cur_sc.get("seo", 0)),
+        "seo_delta": int(cur_sc.get("seo", 0)) - int(prev_sc.get("seo", 0)),
+        "ai_before": int(prev_ai),
+        "ai_after": int(cur_ai),
+        "ai_delta": int(cur_ai) - int(prev_ai),
+        "lcp_before": str(prev_cwv.get("lcp", "—")),
+        "lcp_after": str(cur_cwv.get("lcp", "—")),
+        "payload_before_kib": int(prev_cwv.get("transfer_kib", 0)),
+        "payload_after_kib": int(cur_cwv.get("transfer_kib", 0)),
+        "payload_delta_kib": int(cur_cwv.get("transfer_kib", 0)) - int(prev_cwv.get("transfer_kib", 0)),
+    }
+
+
 def build_roadmap(crawl: dict[str, Any], lh: dict[str, Any], gsc: dict[str, Any] | None) -> list[dict[str, str]]:
     """Synthesize concrete, prioritized 30-day actions strictly from observed telemetry."""
     items: list[dict[str, str]] = []
     scores = lh.get("scores", {}) if lh.get("ok") else {}
     cwv = lh.get("cwv", {}) if lh.get("ok") else {}
+    sub = crawl.get("subpages") or {}
+    ai = crawl.get("ai_readiness") or {}
 
-    # P0 Critical checks
     if crawl["html_bytes"] < 3000:
         items.append({
             "priority": "P0",
             "area": "Indexation",
             "action": f"Expand thin HTML shell ({crawl['html_bytes']:,} B) with crawlable above-the-fold copy to prevent 'Crawled - currently not indexed'.",
+        })
+    if sub.get("broken_count", 0) > 0:
+        items.append({
+            "priority": "P0",
+            "area": "Broken Pages",
+            "action": f"Fix {sub['broken_count']} broken internal URL(s) detected in multi-page crawl ({', '.join(sub.get('broken_urls', [])[:2])}).",
         })
     if not crawl["sitemap_ok"] or not crawl["robots_ok"]:
         items.append({
@@ -387,10 +676,11 @@ def build_roadmap(crawl: dict[str, Any], lh: dict[str, Any], gsc: dict[str, Any]
             "action": "Publish valid XML sitemap.xml and frontier-crawler robots.txt (Googlebot, GPTBot, ClaudeBot, PerplexityBot) and submit in Search Console.",
         })
     if crawl["ai_bots_blocked"]:
+        blocked = ", ".join(ai.get("blocked_bots") or ["AI bots"])
         items.append({
             "priority": "P0",
             "area": "AI Search",
-            "action": "Unblock AI search crawlers (GPTBot / ClaudeBot / PerplexityBot) in robots.txt so ChatGPT & Perplexity can cite your site.",
+            "action": f"Unblock {blocked} in robots.txt so ChatGPT Search, Claude, and Perplexity can crawl and cite your pages.",
         })
     if scores.get("performance", 100) < 90:
         items.append({
@@ -399,12 +689,23 @@ def build_roadmap(crawl: dict[str, Any], lh: dict[str, Any], gsc: dict[str, Any]
             "action": f"Lift Mobile Lighthouse Performance from {scores['performance']} to 90+ (LCP {cwv.get('lcp')}, TBT {cwv.get('tbt')}, payload {cwv.get('transfer_kib', 0):,} KiB) via WebP conversion, non-blocking fonts, and JS splitting.",
         })
 
-    # P1 High-Impact SEO / AEO / A11y
+    if not crawl["has_llms_txt"]:
+        items.append({
+            "priority": "P1",
+            "area": "AI Manifest",
+            "action": "Publish /llms.txt summarizing core services, pricing structure, service area, and canonical URLs for AI answer engines.",
+        })
     if not crawl["has_faq_schema"] or len(crawl["schema_types"]) < 2:
         items.append({
             "priority": "P1",
             "area": "Schema / GEO",
             "action": "Add a unified Schema.org @graph (LocalBusiness / Service + FAQPage + BreadcrumbList) so Google AI Overviews extract your exact answers.",
+        })
+    if sub.get("duplicate_title_count", 0) > 0 or sub.get("missing_meta_desc_count", 0) > 0:
+        items.append({
+            "priority": "P1",
+            "area": "Multi-Page SEO",
+            "action": f"Resolve {sub.get('duplicate_title_count', 0)} duplicate title(s) and {sub.get('missing_meta_desc_count', 0)} page(s) missing meta descriptions across crawled URLs.",
         })
     if crawl["title_len"] == 0 or crawl["title_len"] > 62 or crawl["meta_description_len"] < 110 or crawl["meta_description_len"] > 165:
         items.append({
@@ -416,7 +717,7 @@ def build_roadmap(crawl: dict[str, Any], lh: dict[str, Any], gsc: dict[str, Any]
         items.append({
             "priority": "P1",
             "area": "Accessibility",
-            "action": f"Close Accessibility gaps (score {scores.get('accessibility', '—')}, {crawl['imgs_missing_alt']} images missing alt) for WCAG AA compliance and clean screen-reader structure.",
+            "action": f"Close Accessibility gaps (score {scores.get('accessibility', '—')}, {crawl['imgs_missing_alt']} images missing alt) for WCAG AA compliance.",
         })
     if not crawl["og_complete"]:
         items.append({
@@ -425,7 +726,6 @@ def build_roadmap(crawl: dict[str, Any], lh: dict[str, Any], gsc: dict[str, Any]
             "action": "Add complete OpenGraph (1200x630 og:image) and Twitter summary_large_image headers for rich link previews.",
         })
 
-    # P2 Growth & GEO
     if gsc and gsc.get("ok") and (gsc.get("prompts_8plus") or gsc.get("prompts_5to7")):
         top_q = (gsc.get("prompts_8plus") or gsc.get("prompts_5to7"))[0]
         items.append({
@@ -443,7 +743,7 @@ def build_roadmap(crawl: dict[str, Any], lh: dict[str, Any], gsc: dict[str, Any]
     items.append({
         "priority": "P2",
         "area": "Authority",
-        "action": "Ship 2-3 dedicated Compact Keyword local/service landing pages, cross-link from homepage & footer, and push via IndexNow to Bing & ChatGPT Search.",
+        "action": "Ship 2-3 dedicated Compact Keyword service pages, cross-link from homepage & footer, and fan out via IndexNow to Bing, ChatGPT Search & Perplexity.",
     })
     return items[:7]
 
@@ -463,19 +763,30 @@ def _generate_qr_svg(url: str) -> str:
 
 def _score_color(val: int) -> str:
     if val >= 90:
-        return "#0F766E"
+        return "#059669"
     if val >= 70:
         return "#B45309"
     return "#B91C1C"
+
+
+def _fmt_delta(delta: int, invert: bool = False) -> str:
+    good = (delta < 0) if invert else (delta > 0)
+    sign = "+" if delta > 0 else ""
+    color = "#34D399" if good else ("#F87171" if delta != 0 else "#94A3B8")
+    return f'<span style="color:{color};font-weight:700">{sign}{delta}</span>'
 
 
 def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_override: str = "") -> str:
     crawl = report["crawl"]
     lh = report["lighthouse"]
     gsc = report.get("gsc")
+    comp = report.get("competitor")
+    diff = report.get("comparison")
     roadmap = report["roadmap"]
     scores = lh.get("scores", {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0})
     cwv = lh.get("cwv", {})
+    ai = crawl.get("ai_readiness") or {"score": 0, "grade": "—", "blocked_bots": []}
+    sub = crawl.get("subpages") or {"pages_crawled": 1, "broken_count": 0, "duplicate_title_count": 0, "missing_meta_desc_count": 0}
     prof = BRAND_PROFILES.get(brand.lower(), BRAND_PROFILES["foundfast"])
     qr_target = offer_url_override.strip() or prof["offer_url"]
     qr_svg = _generate_qr_svg(qr_target)
@@ -484,9 +795,25 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
         cls = "pill-ok" if ok else "pill-warn"
         return f'<span class="{cls}">{good if ok else bad}</span>'
 
+    # Optional Before -> After Proof Strip on Page 1
+    diff_strip = ""
+    if diff:
+        diff_strip = f"""
+        <div class="proof-strip">
+          <div><span class="proof-kicker">BEFORE &rarr; AFTER SPRINT PROOF ({html.escape(diff['before_date'])} &rarr; {html.escape(report['generated_on'])})</span></div>
+          <div class="proof-metrics">
+            <span>Perf: {diff['perf_before']}&rarr;<strong>{diff['perf_after']}</strong> ({_fmt_delta(diff['perf_delta'])})</span>
+            <span>SEO: {diff['seo_before']}&rarr;<strong>{diff['seo_after']}</strong> ({_fmt_delta(diff['seo_delta'])})</span>
+            <span>AI: {diff['ai_before']}&rarr;<strong>{diff['ai_after']}</strong> ({_fmt_delta(diff['ai_delta'])})</span>
+            <span>LCP: {html.escape(diff['lcp_before'])}&rarr;<strong>{html.escape(diff['lcp_after'])}</strong></span>
+            <span>Payload: {diff['payload_before_kib']:,}&rarr;<strong>{diff['payload_after_kib']:,} KiB</strong></span>
+          </div>
+        </div>
+        """
+
     # Lighthouse opportunity rows
     opp_rows = ""
-    opps = lh.get("opportunities", [])[:6]
+    opps = lh.get("opportunities", [])[:5]
     if opps:
         for op in opps:
             sav = html.escape(op.get("savings") or f"Score {op.get('score')}/100")
@@ -494,16 +821,51 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
     else:
         opp_rows = "<tr><td colspan='2' class='muted'>All core mobile speed &amp; technical audits passed (&ge; 90). Focus shifts to GEO prompt answers &amp; new Compact Keyword landing pages.</td></tr>"
 
+    # AI Bot chips
+    bot_matrix = crawl.get("ai_bot_matrix") or {}
+    bot_chips = " ".join(
+        f'<span class="{"pill-warn" if bot_matrix.get(b) == "blocked" else "pill-ok"}" style="margin-right:3px">{html.escape(b)}: {("BLOCKED" if bot_matrix.get(b) == "blocked" else "OK")}</span>'
+        for b in AI_BOTS[:6]
+    )
+
+    # Optional Competitor Benchmark Card (Page 2)
+    comp_section = ""
+    if comp and comp.get("crawl"):
+        cc = comp["crawl"]
+        clh = comp.get("lighthouse") or {}
+        csc = clh.get("scores") or {}
+        ccwv = clh.get("cwv") or {}
+        cai = (cc.get("ai_readiness") or {}).get("score", 0)
+        comp_section = f"""
+        <div class="card">
+          <div class="card-kicker">HEAD-TO-HEAD COMPETITOR BENCHMARK &bull; LIVE LIGHTHOUSE &amp; AI VISIBILITY</div>
+          <h3>{html.escape(crawl['host'])} vs. {html.escape(cc['host'])}</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Metric</th><th class="right">{html.escape(crawl['host'])}</th><th class="right">{html.escape(cc['host'])}</th><th class="right">Edge</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Mobile Performance</td><td class="mono right">{scores['performance']}</td><td class="mono right">{csc.get('performance', 0)}</td><td class="mono right">{scores['performance'] - csc.get('performance', 0):+d}</td></tr>
+              <tr><td>Technical SEO</td><td class="mono right">{scores['seo']}</td><td class="mono right">{csc.get('seo', 0)}</td><td class="mono right">{scores['seo'] - csc.get('seo', 0):+d}</td></tr>
+              <tr><td>AI / GEO Readiness</td><td class="mono right">{ai['score']}</td><td class="mono right">{cai}</td><td class="mono right">{ai['score'] - cai:+d}</td></tr>
+              <tr><td>LCP / Payload</td><td class="mono right">{html.escape(str(cwv.get('lcp', '—')))} / {cwv.get('transfer_kib', 0):,} KiB</td><td class="mono right">{html.escape(str(ccwv.get('lcp', '—')))} / {ccwv.get('transfer_kib', 0):,} KiB</td><td class="mono right">{'FASTER' if cwv.get('transfer_kib', 0) <= ccwv.get('transfer_kib', 0) else 'HEAVIER'}</td></tr>
+              <tr><td>Sitemap URLs &amp; /llms.txt</td><td class="mono right">{crawl['sitemap_url_count']} / {'YES' if crawl['has_llms_txt'] else 'NO'}</td><td class="mono right">{cc['sitemap_url_count']} / {'YES' if cc['has_llms_txt'] else 'NO'}</td><td class="mono right">{'AHEAD' if ai['score'] >= cai else 'BEHIND'}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        """
+
     # GSC prompt rows (Page 2)
     gsc_section = ""
     if gsc and gsc.get("ok") and (gsc.get("prompts_8plus") or gsc.get("prompts_5to7")):
-        combined = list(gsc.get("prompts_8plus", []))[:6]
-        if len(combined) < 6:
-            combined.extend(list(gsc.get("prompts_5to7", []))[: 6 - len(combined)])
+        max_rows = 4 if comp_section else 6
+        combined = list(gsc.get("prompts_8plus", []))[:max_rows]
+        if len(combined) < max_rows:
+            combined.extend(list(gsc.get("prompts_5to7", []))[: max_rows - len(combined)])
         rows_html = ""
         for r in combined:
-            q = html.escape(r["query"][:92] + ("…" if len(r["query"]) > 92 else ""))
-            pg = html.escape(r["page"].replace("https://", "").replace("http://", "")[:46])
+            q = html.escape(r["query"][:88] + ("…" if len(r["query"]) > 88 else ""))
+            pg = html.escape(r["page"].replace("https://", "").replace("http://", "")[:44])
             rows_html += (
                 f"<tr>"
                 f"<td><strong>&ldquo;{q}&rdquo;</strong><div class='sub-url'>{pg}</div></td>"
@@ -522,13 +884,13 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
           </table>
         </div>
         """
-    else:
+    elif not comp_section:
         gsc_section = f"""
         <div class="card">
           <div class="card-kicker">PHASE 1 SEARCH CONSOLE GEO PROTOCOL &bull; REGEX ^(\\S+\\s+){{7,}}\\S+$</div>
           <h3>How We Unlock Your Hidden AI Search &amp; 0-Click Buyer Questions</h3>
           <p class="body-copy">
-            Grant read-only Google Search Console viewer access and we run our custom regex filter (<code>^(\\S+\\s+){{7,}}\\S+$</code>) across your last 90–180 days of search data to uncover every 8+ word conversational buyer prompt your site already appears for with 0 clicks. We then inject direct 2–3 sentence answers and synced <code>FAQPage</code> JSON-LD directly onto each ranking page so Google AI Overviews and ChatGPT cite your business first.
+            Grant read-only Google Search Console viewer access (zero passwords required) and we run our custom regex filter (<code>^(\\S+\\s+){{7,}}\\S+$</code>) across 90–180 days of search telemetry to harvest every 8+ word buyer question your site already ranks for with 0 clicks — then inject direct 2–3 sentence answers and synced <code>FAQPage</code> JSON-LD onto each page.
           </p>
           <div class="mini-grid">
             <div class="mini-box"><strong>Current Homepage Title ({crawl['title_len']} chars)</strong><span>{html.escape(crawl['title'] or 'Missing <title> tag')}</span></div>
@@ -537,9 +899,8 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
         </div>
         """
 
-    # Roadmap rows
     road_html = ""
-    for item in roadmap:
+    for item in roadmap[: (5 if comp_section else 7)]:
         p = item["priority"]
         pcls = "prio-p0" if p == "P0" else ("prio-p1" if p == "P1" else "prio-p2")
         road_html += (
@@ -550,12 +911,13 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
         )
 
     schema_list = ", ".join(crawl["schema_types"][:6]) if crawl["schema_types"] else "None detected"
+    tier_label = "DEEP GSC + LIGHTHOUSE AUDIT" if (gsc and gsc.get("ok")) else "PUBLIC SNAPSHOT DIAGNOSTIC"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Google &amp; AI Search Deep Audit — {html.escape(crawl['host'])}</title>
+  <title>FoundFast Audit — {html.escape(crawl['host'])}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -573,7 +935,7 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }}
     .page {{
-      width: 8.5in; height: 11in; padding: 0.42in 0.48in 0.40in;
+      width: 8.5in; height: 11in; padding: 0.40in 0.46in 0.36in;
       position: relative; display: flex; flex-direction: column; justify-content: space-between;
       background: var(--paper); overflow: hidden; page-break-after: always;
     }}
@@ -581,78 +943,80 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
     .top-bar {{ position: absolute; top: 0; left: 0; right: 0; height: 5px;
       background: linear-gradient(90deg, #05060A 0%, #2563EB 60%, #10B981 100%); }}
     .header {{ display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 14px; }}
+      padding-bottom: 9px; border-bottom: 1px solid var(--rule); margin-bottom: 12px; }}
     .brand {{ display: flex; align-items: center; gap: 10px; }}
     .mark {{ width: 28px; height: 28px; border-radius: 6px; background: var(--ink); color: #34D399;
       display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12px; }}
     .brand-title {{ font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }}
-    .brand-sub {{ font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: 0.12em; color: var(--soft); text-transform: uppercase; }}
-    .meta-pill {{ font-family: 'JetBrains Mono', monospace; font-size: 8.8px; font-weight: 700; color: var(--emerald);
-      background: var(--emerald-soft); border: 1px solid rgba(5,150,105,0.28); padding: 4px 10px; border-radius: 6px; }}
-    .hero {{ margin-bottom: 14px; }}
-    .eyebrow {{ font-family: 'JetBrains Mono', monospace; font-size: 8.8px; font-weight: 700; letter-spacing: 0.16em;
-      text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }}
-    h1 {{ font-size: 26px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }}
+    .brand-sub {{ font-family: 'JetBrains Mono', monospace; font-size: 8.3px; letter-spacing: 0.11em; color: var(--soft); text-transform: uppercase; }}
+    .meta-pill {{ font-family: 'JetBrains Mono', monospace; font-size: 8.4px; font-weight: 700; color: var(--emerald);
+      background: var(--emerald-soft); border: 1px solid rgba(5,150,105,0.28); padding: 4px 9px; border-radius: 6px; }}
+    .hero {{ margin-bottom: 11px; }}
+    .eyebrow {{ font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }}
+    h1 {{ font-size: 24px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }}
     h1 em {{ font-style: normal; color: #2563EB; }}
-    .hero-sub {{ margin-top: 5px; font-size: 11px; color: var(--muted); line-height: 1.42; }}
-    .scores-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }}
-    .score-card {{ background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 11px 12px; text-align: center; }}
-    .score-val {{ font-size: 30px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }}
-    .score-lbl {{ font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.1em; color: var(--soft); margin-top: 5px; }}
+    .hero-sub {{ margin-top: 4px; font-size: 10.5px; color: var(--muted); line-height: 1.38; }}
+    .scores-grid {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }}
+    .score-card {{ background: var(--white); border: 1px solid var(--rule); border-radius: 9px; padding: 9px 8px; text-align: center; }}
+    .score-val {{ font-size: 26px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }}
+    .score-lbl {{ font-family: 'JetBrains Mono', monospace; font-size: 7.8px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--soft); margin-top: 5px; }}
     .cwv-strip {{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; background: var(--ink); color: var(--paper);
-      border-radius: 9px; padding: 9px 12px; margin-bottom: 13px; }}
+      border-radius: 9px; padding: 8px 10px; margin-bottom: 10px; }}
     .cwv-cell {{ text-align: center; }}
-    .cwv-cell strong {{ display: block; font-size: 13.5px; font-weight: 800; color: var(--gold-bright); }}
-    .cwv-cell span {{ font-family: 'JetBrains Mono', monospace; font-size: 7.8px; color: #CBD5E1; letter-spacing: 0.08em; text-transform: uppercase; }}
-    .card {{ background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }}
-    .card-kicker {{ font-family: 'JetBrains Mono', monospace; font-size: 8.2px; font-weight: 700; letter-spacing: 0.14em;
-      text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }}
-    .card h3 {{ font-size: 13.5px; font-weight: 800; letter-spacing: -0.015em; margin-bottom: 8px; }}
-    .body-copy {{ font-size: 10.4px; line-height: 1.46; color: var(--muted); margin-bottom: 9px; }}
-    code {{ font-family: 'JetBrains Mono', monospace; font-size: 9.5px; background: var(--paper); padding: 1px 4px; border-radius: 3px; }}
-    .hygiene-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px 14px; }}
-    .h-row {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4.5px 0; border-bottom: 1px solid #EFECE3; font-size: 10.2px; }}
+    .cwv-cell strong {{ display: block; font-size: 12.8px; font-weight: 800; color: var(--gold-bright); }}
+    .cwv-cell span {{ font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: #CBD5E1; letter-spacing: 0.08em; text-transform: uppercase; }}
+    .proof-strip {{ background: #0B192C; color: #F8FAFC; border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; border-left: 4px solid #34D399; }}
+    .proof-kicker {{ font-family: 'JetBrains Mono', monospace; font-size: 7.8px; font-weight: 700; letter-spacing: 0.12em; color: #34D399; }}
+    .proof-metrics {{ display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 9px; }}
+    .card {{ background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 13px; margin-bottom: 10px; }}
+    .card-kicker {{ font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }}
+    .card h3 {{ font-size: 13px; font-weight: 800; letter-spacing: -0.015em; margin-bottom: 7px; }}
+    .body-copy {{ font-size: 10px; line-height: 1.44; color: var(--muted); margin-bottom: 8px; }}
+    code {{ font-family: 'JetBrains Mono', monospace; font-size: 9.2px; background: var(--paper); padding: 1px 4px; border-radius: 3px; }}
+    .hygiene-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; }}
+    .h-row {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3.5px 0; border-bottom: 1px solid #EFECE3; font-size: 9.8px; }}
     .h-row:nth-last-child(-n+2) {{ border-bottom: none; }}
-    .h-val {{ color: var(--muted); font-size: 9.6px; }}
-    .pill-ok {{ font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700; color: var(--emerald); background: var(--emerald-soft); padding: 2px 6px; border-radius: 4px; }}
-    .pill-warn {{ font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700; color: var(--warn); background: var(--warn-soft); padding: 2px 6px; border-radius: 4px; }}
-    .data-table {{ width: 100%; border-collapse: collapse; font-size: 10px; }}
-    .data-table th {{ text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.1em;
-      text-transform: uppercase; color: var(--soft); border-bottom: 1.5px solid var(--rule); padding: 4px 4px 5px; }}
-    .data-table td {{ padding: 5.5px 4px; border-bottom: 1px solid #EFECE3; vertical-align: top; color: var(--ink); }}
+    .h-val {{ color: var(--muted); font-size: 9.2px; }}
+    .pill-ok {{ font-family: 'JetBrains Mono', monospace; font-size: 7.6px; font-weight: 700; color: var(--emerald); background: var(--emerald-soft); padding: 2px 5px; border-radius: 4px; display: inline-block; }}
+    .pill-warn {{ font-family: 'JetBrains Mono', monospace; font-size: 7.6px; font-weight: 700; color: var(--warn); background: var(--warn-soft); padding: 2px 5px; border-radius: 4px; display: inline-block; }}
+    .data-table {{ width: 100%; border-collapse: collapse; font-size: 9.6px; }}
+    .data-table th {{ text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 7.8px; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--soft); border-bottom: 1.5px solid var(--rule); padding: 3px 4px 4px; }}
+    .data-table td {{ padding: 4.5px 4px; border-bottom: 1px solid #EFECE3; vertical-align: top; color: var(--ink); }}
     .data-table tr:last-child td {{ border-bottom: none; }}
-    .sub-url {{ font-family: 'JetBrains Mono', monospace; font-size: 8.2px; color: var(--soft); margin-top: 2px; }}
-    .mono {{ font-family: 'JetBrains Mono', monospace; font-size: 9.4px; }}
+    .sub-url {{ font-family: 'JetBrains Mono', monospace; font-size: 7.8px; color: var(--soft); margin-top: 1px; }}
+    .mono {{ font-family: 'JetBrains Mono', monospace; font-size: 9px; }}
     .right {{ text-align: right; }}
     .muted {{ color: var(--soft); }}
-    .mini-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
-    .mini-box {{ background: var(--paper); border: 1px solid var(--rule); border-radius: 7px; padding: 8px 10px; }}
-    .mini-box strong {{ display: block; font-family: 'JetBrains Mono', monospace; font-size: 8.2px; text-transform: uppercase; color: var(--soft); margin-bottom: 3px; }}
-    .mini-box span {{ font-size: 10px; color: var(--ink); font-weight: 600; }}
-    .road-list {{ display: flex; flex-direction: column; gap: 7px; }}
-    .road-item {{ display: flex; align-items: flex-start; gap: 9px; font-size: 10.3px; line-height: 1.4; }}
-    .prio {{ font-family: 'JetBrains Mono', monospace; font-size: 8.2px; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; }}
+    .mini-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }}
+    .mini-box {{ background: var(--paper); border: 1px solid var(--rule); border-radius: 7px; padding: 7px 9px; }}
+    .mini-box strong {{ display: block; font-family: 'JetBrains Mono', monospace; font-size: 7.8px; text-transform: uppercase; color: var(--soft); margin-bottom: 2px; }}
+    .mini-box span {{ font-size: 9.6px; color: var(--ink); font-weight: 600; }}
+    .road-list {{ display: flex; flex-direction: column; gap: 6px; }}
+    .road-item {{ display: flex; align-items: flex-start; gap: 8px; font-size: 9.9px; line-height: 1.38; }}
+    .prio {{ font-family: 'JetBrains Mono', monospace; font-size: 7.8px; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; }}
     .prio-p0 {{ background: #FEE2E2; color: #991B1B; }}
     .prio-p1 {{ background: var(--warn-soft); color: #92400E; }}
     .prio-p2 {{ background: var(--emerald-soft); color: var(--emerald); }}
     .road-body {{ color: var(--muted); }}
     .road-body strong {{ color: var(--ink); }}
-    .offer-band {{ background: var(--ink); color: var(--paper); border-radius: 11px; padding: 13px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; }}
+    .offer-band {{ background: var(--ink); color: var(--paper); border-radius: 10px; padding: 12px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; }}
     .offer-left {{ flex: 1; }}
-    .offer-eyebrow {{ font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold-bright); text-transform: uppercase; margin-bottom: 4px; }}
-    .offer-left h4 {{ font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }}
-    .offer-left p {{ font-size: 10px; line-height: 1.4; color: #CBD5E1; }}
-    .offer-contact {{ margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 9.8px; font-weight: 700; color: var(--gold-bright); }}
-    .qr-wrap {{ background: var(--white); border-radius: 8px; padding: 6px; width: 78px; height: 78px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }}
-    .qr-wrap svg {{ width: 66px; height: 66px; display: block; }}
-    .page-foot {{ display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 8px;
-      color: var(--soft); border-top: 1px solid var(--rule); padding-top: 7px; }}
+    .offer-eyebrow {{ font-family: 'JetBrains Mono', monospace; font-size: 8.2px; font-weight: 700; letter-spacing: 0.13em; color: var(--gold-bright); text-transform: uppercase; margin-bottom: 3px; }}
+    .offer-left h4 {{ font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 3px; }}
+    .offer-left p {{ font-size: 9.6px; line-height: 1.38; color: #CBD5E1; }}
+    .offer-contact {{ margin-top: 5px; font-family: 'JetBrains Mono', monospace; font-size: 9.3px; font-weight: 700; color: var(--gold-bright); }}
+    .qr-wrap {{ background: var(--white); border-radius: 8px; padding: 5px; width: 74px; height: 74px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }}
+    .qr-wrap svg {{ width: 64px; height: 64px; display: block; }}
+    .page-foot {{ display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 7.8px;
+      color: var(--soft); border-top: 1px solid var(--rule); padding-top: 6px; }}
   </style>
 </head>
 <body>
-  <!-- PAGE 1: LIVE LIGHTHOUSE & TECHNICAL TELEMETRY -->
   <section class="page">
     <div class="top-bar"></div>
     <div>
@@ -664,22 +1028,23 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
             <div class="brand-sub">{html.escape(prof['subtitle'])}</div>
           </div>
         </div>
-        <div class="meta-pill">GENERATED {html.escape(report['generated_on'])}</div>
+        <div class="meta-pill">{tier_label} &bull; {html.escape(report['generated_on'])}</div>
       </header>
 
       <div class="hero">
         <div class="eyebrow">Live Site Diagnostic &bull; {html.escape(crawl['final_url'])}</div>
-        <h1>Search &amp; Speed Audit for <em>{html.escape(crawl['host'])}</em></h1>
+        <h1>Speed &amp; AI Visibility Audit for <em>{html.escape(crawl['host'])}</em></h1>
         <p class="hero-sub">
-          Real measurements captured directly from live Mobile Google Lighthouse, HTML/Schema inspection, crawler hygiene checks, and Search Console GEO analysis.
+          Live measurements from Mobile Google Lighthouse, {sub['pages_crawled']}-page internal crawl, AI bot crawler rules, Schema.org graph inspection, and Search Console telemetry.
         </p>
       </div>
 
       <div class="scores-grid">
-        <div class="score-card"><div class="score-val" style="color:{_score_color(scores['performance'])}">{scores['performance']}</div><div class="score-lbl">Mobile Performance</div></div>
+        <div class="score-card"><div class="score-val" style="color:{_score_color(scores['performance'])}">{scores['performance']}</div><div class="score-lbl">Mobile Perf</div></div>
         <div class="score-card"><div class="score-val" style="color:{_score_color(scores['accessibility'])}">{scores['accessibility']}</div><div class="score-lbl">Accessibility</div></div>
         <div class="score-card"><div class="score-val" style="color:{_score_color(scores['best_practices'])}">{scores['best_practices']}</div><div class="score-lbl">Best Practices</div></div>
         <div class="score-card"><div class="score-val" style="color:{_score_color(scores['seo'])}">{scores['seo']}</div><div class="score-lbl">Technical SEO</div></div>
+        <div class="score-card"><div class="score-val" style="color:{_score_color(ai['score'])}">{ai['score']}</div><div class="score-lbl">AI Readiness ({html.escape(ai['grade'])})</div></div>
       </div>
 
       <div class="cwv-strip">
@@ -691,34 +1056,25 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
         <div class="cwv-cell"><strong>{cwv.get('transfer_kib', 0):,} KiB</strong><span>Payload</span></div>
       </div>
 
-      <div class="card">
-        <div class="card-kicker">ON-PAGE SEO, AI CRAWLER &amp; SCHEMA.ORG HYGIENE</div>
-        <h3>Live Technical &amp; AEO Checklist</h3>
-        <div class="hygiene-grid">
-          <div class="h-row"><span>HTTP Status &amp; HTML Size</span><span class="h-val">{crawl['http_status']} &bull; {crawl['html_bytes']:,} B {badge(crawl['http_status'] == 200 and crawl['html_bytes'] >= 3000)}</span></div>
-          <div class="h-row"><span>Title Length (50–60 ideal)</span><span class="h-val">{crawl['title_len']} chars {badge(30 <= crawl['title_len'] <= 62)}</span></div>
-          <div class="h-row"><span>Meta Description (140–158)</span><span class="h-val">{crawl['meta_description_len']} chars {badge(110 <= crawl['meta_description_len'] <= 165)}</span></div>
-          <div class="h-row"><span>Canonical &amp; Viewport</span><span class="h-val">{badge(bool(crawl['canonical']) and crawl['has_viewport'])}</span></div>
-          <div class="h-row"><span>Primary H1 Count</span><span class="h-val">{crawl['h1_count']} H1 {badge(crawl['h1_count'] == 1)}</span></div>
-          <div class="h-row"><span>Images Missing Alt Text</span><span class="h-val">{crawl['imgs_missing_alt']} / {crawl['img_count']} {badge(crawl['imgs_missing_alt'] == 0)}</span></div>
-          <div class="h-row"><span>robots.txt &amp; AI Bots Allowed</span><span class="h-val">{badge(crawl['robots_ok'] and not crawl['ai_bots_blocked'])}</span></div>
-          <div class="h-row"><span>XML Sitemap URLs</span><span class="h-val">{crawl['sitemap_url_count']} URLs {badge(crawl['sitemap_ok'])}</span></div>
-          <div class="h-row"><span>OpenGraph / Social Image</span><span class="h-val">{badge(crawl['og_complete'])}</span></div>
-          <div class="h-row"><span>LocalBusiness &amp; FAQPage Schema</span><span class="h-val">{badge(crawl.get('has_local_schema', False) and crawl['has_faq_schema'])}</span></div>
-          <div class="h-row"><span>AI Manifest (/llms.txt)</span><span class="h-val">{badge(crawl.get('has_llms_txt', False))}</span></div>
-          <div class="h-row"><span>HTTPS Security Headers</span><span class="h-val">{badge(crawl.get('security_headers', {}).get('x_content_type_options', False))}</span></div>
-        </div>
-        <div style="margin-top:8px;font-size:9.2px;color:var(--soft);"><strong>Detected JSON-LD Schema Types:</strong> {html.escape(schema_list)}</div>
-      </div>
+      {diff_strip}
 
       <div class="card">
-        <div class="card-kicker">LIVE SERP SNIPPET &amp; HEADLINE PREVIEW</div>
-        <h3>How Google Currently Displays {html.escape(crawl['host'])}</h3>
-        <div class="mini-grid">
-          <div class="mini-box"><strong>&lt;title&gt; ({crawl['title_len']} chars)</strong><span>{html.escape(crawl['title'] or 'Missing <title> tag')}</span></div>
-          <div class="mini-box"><strong>Primary &lt;h1&gt; ({crawl['h1_count']} found)</strong><span>{html.escape(crawl['h1_first'] or 'Missing <h1> heading')}</span></div>
+        <div class="card-kicker">MULTI-PAGE CRAWL ({sub['pages_crawled']} URLS), AI CRAWLER MATRIX &amp; SCHEMA.ORG</div>
+        <h3>Technical SEO &amp; AI Citation Hygiene</h3>
+        <div class="hygiene-grid">
+          <div class="h-row"><span>HTTP Status &amp; Copy Depth</span><span class="h-val">{crawl['http_status']} &bull; {crawl.get('word_count', 0):,} words {badge(crawl['http_status'] == 200 and crawl['html_bytes'] >= 3000)}</span></div>
+          <div class="h-row"><span>Broken Links / Redirects</span><span class="h-val">{sub['broken_count']} broken &bull; {sub['redirect_count']} redir {badge(sub['broken_count'] == 0)}</span></div>
+          <div class="h-row"><span>Title &amp; Meta Description</span><span class="h-val">{crawl['title_len']}c / {crawl['meta_description_len']}c {badge(30 <= crawl['title_len'] <= 62 and 110 <= crawl['meta_description_len'] <= 165)}</span></div>
+          <div class="h-row"><span>Duplicate Titles / Thin Pages</span><span class="h-val">{sub['duplicate_title_count']} dup &bull; {sub['thin_page_count']} thin {badge(sub['duplicate_title_count'] == 0)}</span></div>
+          <div class="h-row"><span>Primary H1 &amp; Missing Alt</span><span class="h-val">{crawl['h1_count']} H1 &bull; {crawl['imgs_missing_alt']} no-alt {badge(crawl['h1_count'] == 1 and crawl['imgs_missing_alt'] == 0)}</span></div>
+          <div class="h-row"><span>XML Sitemap &amp; Canonical</span><span class="h-val">{crawl['sitemap_url_count']} URLs {badge(crawl['sitemap_ok'] and bool(crawl['canonical']))}</span></div>
+          <div class="h-row"><span>AI Manifest (/llms.txt)</span><span class="h-val">{badge(crawl.get('has_llms_txt', False))}</span></div>
+          <div class="h-row"><span>FAQPage &amp; Entity Schema</span><span class="h-val">{badge(crawl['has_faq_schema'] and len(crawl['schema_types']) >= 2)}</span></div>
         </div>
-        <div style="margin-top:7px;font-size:9.6px;color:var(--muted);line-height:1.4;"><strong>Meta Description ({crawl['meta_description_len']} chars):</strong> {html.escape(crawl['meta_description'] or 'Missing meta description')}</div>
+        <div style="margin-top:7px;font-size:8.6px;color:var(--soft);line-height:1.5">
+          <strong>AI Bots:</strong> {bot_chips}<br />
+          <strong>JSON-LD Schema Types:</strong> {html.escape(schema_list)}
+        </div>
       </div>
 
       <div class="card" style="margin-bottom:0;">
@@ -737,7 +1093,6 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
     </footer>
   </section>
 
-  <!-- PAGE 2: GEO AI PROMPTS + 30-DAY EXECUTION ROADMAP + SPRINT CREDIT -->
   <section class="page">
     <div class="top-bar"></div>
     <div>
@@ -752,6 +1107,7 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
         <div class="meta-pill">100% YOURS TO KEEP</div>
       </header>
 
+      {comp_section}
       {gsc_section}
 
       <div class="card">
@@ -763,9 +1119,9 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
       <div class="offer-band">
         <div class="offer-left">
           <div class="offer-eyebrow">100% Audit Credit Guarantee &bull; Zero Monthly Retainers</div>
-          <h4>Want Every Fix Above Implemented Live? $495 Sprint ($346 After Credit)</h4>
+          <h4>Want Every Fix Implemented Live? $495 Sprint ($346 After Credit)</h4>
           <p>
-            Hand this roadmap to your own developer — or apply 100% of your $149 Audit fee toward our Done-For-You Speed &amp; Search Sprint within 30 days. We engineer 90–100 Mobile Lighthouse scores, inject GEO direct answers &amp; FAQPage Schema, ship 2–3 targeted local landing pages, and submit to Google &amp; Bing/ChatGPT IndexNow.
+            Hand this roadmap straight to your developer — or apply 100% of your $149 Audit fee toward our Done-For-You Speed &amp; Search Sprint within 30 days. We engineer 90–100 Mobile Lighthouse scores, deploy Schema.org @graph &amp; /llms.txt, fan out to Google + Bing/ChatGPT IndexNow, and deliver a verified Before/After Proof PDF.
           </p>
           <div class="offer-contact">{prof['contact_line']}</div>
         </div>
@@ -791,31 +1147,76 @@ def generate_client_audit_pdf(
     skip_lighthouse: bool = False,
     brand: str = "foundfast",
     offer_url: str = "",
+    competitor_url: str = "",
+    compare_before: str = "",
+    client_email: str = "",
+    tier: str = "",
+    auto_gsc: bool = True,
 ) -> dict[str, Any]:
-    """Run live crawl + Lighthouse (+ optional GSC GEO regex) and render a 2-page PDF."""
-    crawl = crawl_site_signals(url)
-    lh = (
-        {"ok": True, "scores": {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0}, "cwv": {}, "opportunities": []}
-        if skip_lighthouse
-        else run_lighthouse_mobile(crawl["final_url"])
-    )
-    gsc = fetch_gsc_geo_data(gsc_site, days=days) if gsc_site else None
+    """Run live multi-page crawl + Lighthouse (+ optional GSC, Competitor, Before/After) and render a 2-page PDF."""
+    crawl = crawl_site_signals(url, crawl_internal=True)
+
+    # Run target Lighthouse + optional competitor crawl/Lighthouse concurrently
+    comp_data: dict[str, Any] | None = None
+    if competitor_url.strip():
+        def _run_target_lh() -> dict[str, Any]:
+            if skip_lighthouse:
+                return {"ok": True, "scores": {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0}, "cwv": {}, "opportunities": []}
+            return run_lighthouse_mobile(crawl["final_url"])
+
+        def _run_comp() -> dict[str, Any]:
+            cc = crawl_site_signals(competitor_url, crawl_internal=False)
+            clh = (
+                {"ok": True, "scores": {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0}, "cwv": {}, "opportunities": []}
+                if skip_lighthouse
+                else run_lighthouse_mobile(cc["final_url"])
+            )
+            return {"crawl": cc, "lighthouse": clh}
+
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            f_lh = ex.submit(_run_target_lh)
+            f_comp = ex.submit(_run_comp)
+            lh = f_lh.result()
+            comp_data = f_comp.result()
+    else:
+        lh = (
+            {"ok": True, "scores": {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0}, "cwv": {}, "opportunities": []}
+            if skip_lighthouse
+            else run_lighthouse_mobile(crawl["final_url"])
+        )
+
+    resolved_gsc = gsc_site.strip()
+    if resolved_gsc.lower() == "none":
+        resolved_gsc = ""
+    elif not resolved_gsc and auto_gsc:
+        resolved_gsc = auto_detect_gsc_site(crawl["host"])
+
+    gsc = fetch_gsc_geo_data(resolved_gsc, days=days) if resolved_gsc else None
+    comparison = compute_before_after_diff(compare_before, crawl, lh) if compare_before.strip() else None
     roadmap = build_roadmap(crawl, lh, gsc)
+
+    resolved_tier = tier.strip().lower() or (
+        "sprint_after" if comparison else ("deep" if (gsc and gsc.get("ok")) else "snapshot")
+    )
 
     today_str = date.today().isoformat()
     report = {
         "generated_on": today_str,
         "brand": brand,
+        "tier": resolved_tier,
         "crawl": crawl,
         "lighthouse": lh,
         "gsc": gsc,
+        "competitor": comp_data,
+        "comparison": comparison,
         "roadmap": roadmap,
     }
 
     dest_dir = Path(out_dir).expanduser().resolve() if out_dir else DEFAULT_AUDIT_OUT_DIR
     dest_dir.mkdir(parents=True, exist_ok=True)
     slug = re.sub(r"[^a-z0-9.-]+", "-", crawl["host"].lower()).strip("-") or "site"
-    base_name = f"{slug}-audit-{today_str}"
+    suffix = "-proof" if comparison else ("-vs" if comp_data else "")
+    base_name = f"{slug}-audit-{today_str}{suffix}"
     html_path = dest_dir / f"{base_name}.html"
     pdf_path = dest_dir / f"{base_name}.pdf"
     json_path = dest_dir / f"{base_name}.json"
@@ -849,15 +1250,59 @@ def generate_client_audit_pdf(
     else:
         pdf_error = "google-chrome / chromium binary not found"
 
+    scores = lh.get("scores", {})
+    cwv = lh.get("cwv", {})
+    ai_score = (crawl.get("ai_readiness") or {}).get("score", 0)
+    sub = crawl.get("subpages") or {}
+
+    audit_rec = AuditStore().record_audit(
+        domain=crawl["host"],
+        url=crawl["final_url"],
+        tier=resolved_tier,
+        brand=brand,
+        perf=scores.get("performance", 0),
+        a11y=scores.get("accessibility", 0),
+        bp=scores.get("best_practices", 0),
+        seo=scores.get("seo", 0),
+        ai_score=ai_score,
+        lcp=str(cwv.get("lcp", "")),
+        tbt=str(cwv.get("tbt", "")),
+        cls=str(cwv.get("cls", "")),
+        payload_kib=int(cwv.get("transfer_kib", 0) or 0),
+        pages_crawled=int(sub.get("pages_crawled", 1) or 1),
+        broken_links=int(sub.get("broken_count", 0) or 0),
+        competitor_host=(comp_data["crawl"]["host"] if comp_data else ""),
+        gsc_site=resolved_gsc,
+        pdf_path=str(pdf_path) if pdf_ok else "",
+        html_path=str(html_path),
+        json_path=str(json_path),
+        client_email=client_email,
+    )
+
     return {
         "ok": pdf_ok,
+        "audit_id": audit_rec.get("id"),
         "host": crawl["host"],
         "url": crawl["final_url"],
+        "tier": resolved_tier,
+        "gsc_site": resolved_gsc,
         "pdf_path": str(pdf_path) if pdf_ok else "",
         "html_path": str(html_path),
         "json_path": str(json_path),
-        "lighthouse_scores": lh.get("scores", {}),
-        "cwv": lh.get("cwv", {}),
+        "lighthouse_scores": scores,
+        "ai_readiness": crawl.get("ai_readiness"),
+        "subpages": {k: v for k, v in sub.items() if k != "sample_pages"},
+        "cwv": cwv,
+        "competitor": (
+            {
+                "host": comp_data["crawl"]["host"],
+                "scores": (comp_data["lighthouse"] or {}).get("scores", {}),
+                "ai_score": (comp_data["crawl"].get("ai_readiness") or {}).get("score", 0),
+            }
+            if comp_data
+            else None
+        ),
+        "comparison": comparison,
         "roadmap_count": len(roadmap),
         "gsc_prompts_found": len((gsc or {}).get("prompts_8plus", [])) + len((gsc or {}).get("prompts_5to7", [])),
         "error": pdf_error,

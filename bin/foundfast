@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  audit)
+    exec google-stack audit-pdf "$@" --brand foundfast
+    ;;
+  history|audits|list)
+    exec google-stack audits "$@"
+    ;;
+  deliver|send)
+    exec google-stack deliver "$@"
+    ;;
+  onboarding|onboard)
+    exec google-stack onboarding "$@"
+    ;;
+  leads)
+    exec google-stack leads "$@"
+    ;;
+  sprint-kit|kit)
+    exec google-stack sprint-kit "$@"
+    ;;
+  gsc)
+    exec google-stack gsc "$@"
+    ;;
+  pr)
+    exec google-stack pr "$@"
+    ;;
+  open|studio)
+    echo "FoundFast Audit Studio: http://127.0.0.1:8194/?tab=foundfast"
+    ;;
+  *)
+    cat <<'USAGE'
+FoundFast Audit & Fulfillment CLI (wraps google-stack-hub)
+
+Usage:
+  foundfast audit <url> [--competitor <url>] [--compare-before <json>] [--gsc-site <site>] [--client-email <email>]
+  foundfast history [--domain <filter>] [--status <status>]
+  foundfast deliver <audit_id> [--to <email>] [--name <name>] [--dry-run]
+  foundfast onboarding <domain> [--name <name>] [--tier deep|sprint]
+  foundfast leads [--all] [--run-next]
+  foundfast sprint-kit <url> --biz "<Name>" --city "<City>" [--phone "<Phone>"] [--service "<Svc>"]
+  foundfast gsc <subcommand>
+  foundfast open
+USAGE
+    ;;
+esac

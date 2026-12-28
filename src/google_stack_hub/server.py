@@ -10,7 +10,13 @@ from urllib.parse import parse_qs, urlparse
 
 from . import __version__
 from .client_audit import generate_client_audit_pdf
-from .foundfast_ops import fetch_foundfast_leads, generate_sprint_kit
+from .foundfast_ops import (
+    AuditStore,
+    deliver_audit_thunderbird,
+    fetch_foundfast_leads,
+    generate_client_onboarding,
+    generate_sprint_kit,
+)
 from .pr_desk import BRAND_EXPERT_BIOS, PR_PLATFORMS, PRStore, draft_journalist_pitch
 from .pr_autopilot import (
     MAIL_PROVIDER_PRESETS,
@@ -107,6 +113,34 @@ def make_handler(store: StackStore):
                 all_sites = qs.get("all", ["0"])[0] == "1"
                 limit = int(qs.get("limit", ["25"])[0])
                 return self._send_json(fetch_foundfast_leads(include_all_sites=all_sites, limit=limit))
+            if path == "/api/foundfast/audits":
+                domain = qs.get("domain", [""])[0]
+                status_f = qs.get("status", [""])[0]
+                limit = int(qs.get("limit", ["40"])[0])
+                return self._send_json(AuditStore().list_audits(domain=domain, status=status_f, limit=limit))
+            if path.startswith("/api/foundfast/audits/") and (path.endswith("/pdf") or path.endswith("/html") or path.endswith("/json")):
+                parts = path.strip("/").split("/")
+                try:
+                    aid = int(parts[3])
+                    kind = parts[4]
+                except Exception:
+                    return self._send_json({"error": "Invalid audit path"}, status=400)
+                rec = AuditStore().get_audit(aid)
+                if not rec:
+                    return self._send_json({"error": "Audit not found"}, status=404)
+                fp_str = rec.get(f"{kind}_path", "")
+                fp_file = Path(fp_str) if fp_str else None
+                if not fp_file or not fp_file.is_file():
+                    return self._send_json({"error": f"{kind.upper()} file missing on disk"}, status=404)
+                raw = fp_file.read_bytes()
+                ctype = {"pdf": "application/pdf", "html": "text/html; charset=utf-8", "json": "application/json; charset=utf-8"}[kind]
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Content-Disposition", f'inline; filename="{fp_file.name}"')
+                self.end_headers()
+                self.wfile.write(raw)
+                return
             if path == "/api/pr/overview":
                 pr_store = PRStore()
                 ap_store = PRAutopilotStore()
@@ -173,8 +207,35 @@ def make_handler(store: StackStore):
                         days=int(body.get("days", 90)),
                         skip_lighthouse=bool(body.get("skip_lighthouse", False)),
                         brand=str(body.get("brand", "foundfast")),
+                        competitor_url=str(body.get("competitor_url", "")),
+                        compare_before=str(body.get("compare_before", "")),
+                        client_email=str(body.get("client_email", "")),
                     )
                     return self._send_json(res, status=200 if res.get("ok") else 400)
+                if path == "/api/foundfast/deliver":
+                    res = deliver_audit_thunderbird(
+                        int(body.get("audit_id", 0)),
+                        to_email=str(body.get("to_email", "")),
+                        recipient_name=str(body.get("recipient_name", "")),
+                        custom_note=str(body.get("custom_note", "")),
+                        dry_run=bool(body.get("dry_run", False)),
+                    )
+                    return self._send_json(res, status=200 if res.get("ok") else 400)
+                if path == "/api/foundfast/onboarding":
+                    res = generate_client_onboarding(
+                        str(body.get("domain", "")),
+                        client_name=str(body.get("client_name", "")),
+                        tier=str(body.get("tier", "deep")),
+                    )
+                    return self._send_json(res)
+                if path == "/api/foundfast/audit-status":
+                    rec = AuditStore().update_audit(
+                        int(body.get("audit_id", 0)),
+                        status=body.get("status"),
+                        client_email=body.get("client_email"),
+                        notes=body.get("notes"),
+                    )
+                    return self._send_json({"ok": True, "audit": rec})
                 if path == "/api/foundfast/sprint-kit":
                     res = generate_sprint_kit(
                         url=str(body.get("url", "")),
