@@ -1139,6 +1139,67 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
 """
 
 
+def discover_competitors(url: str, max_results: int = 5) -> dict[str, Any]:
+    """Auto-discover organic competing domains from a target site's title/H1 via DuckDuckGo HTML lite."""
+    crawl = crawl_site_signals(url, crawl_internal=False)
+    target_host = crawl["host"].lower().removeprefix("www.")
+    raw_seed = f"{crawl.get('h1_first', '')} {crawl.get('title', '')}"
+    brand_tokens = {p for p in re.split(r"[^a-z0-9]+", target_host.split(".")[0]) if len(p) > 2}
+    stop = {
+        "the", "and", "for", "with", "your", "our", "from", "that", "this", "get", "free",
+        "best", "top", "home", "welcome", "official", "site", "online", "all", "into", "more",
+        "load", "every", "cited", "milliseconds",
+    }
+    words = [
+        w.lower() for w in re.findall(r"[A-Za-z0-9]{3,}", raw_seed)
+        if w.lower() not in stop and w.lower() not in brand_tokens
+    ]
+    seen_w: set[str] = set()
+    query_terms: list[str] = []
+    for w in words:
+        if w not in seen_w:
+            seen_w.add(w)
+            query_terms.append(w)
+        if len(query_terms) >= 6:
+            break
+    query = " ".join(query_terms) or target_host
+
+    skip_domains = {
+        "duckduckgo.com", "google.com", "youtube.com", "facebook.com", "instagram.com",
+        "linkedin.com", "twitter.com", "x.com", "yelp.com", "reddit.com", "wikipedia.org",
+        "amazon.com", "tiktok.com", "pinterest.com", "bbb.org", "angi.com", "thumbtack.com",
+        "clutch.co", "g2.com", "trustpilot.com", "github.com", "medium.com", "forbes.com",
+    }
+    found: list[dict[str, str]] = []
+    seen_hosts = {target_host}
+    try:
+        q_enc = urllib.parse.urlencode({"q": query})
+        req = urllib.request.Request(
+            f"https://html.duckduckgo.com/html/?{q_enc}",
+            headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            page = resp.read().decode("utf-8", errors="replace")
+        for m in re.finditer(r'class="result__a"[^>]+href="([^"]+)"[^>]*>(.*?)</a>', page, re.IGNORECASE | re.DOTALL):
+            href = html.unescape(m.group(1))
+            title_txt = html.unescape(re.sub(r"<[^>]+>", " ", m.group(2))).strip()
+            if "uddg=" in href:
+                qs = urllib.parse.parse_qs(urllib.parse.urlparse(href).query)
+                href = qs.get("uddg", [href])[0]
+            p = urllib.parse.urlparse(href)
+            h = p.netloc.lower().removeprefix("www.")
+            if not h or h in seen_hosts or any(h == sd or h.endswith("." + sd) for sd in skip_domains):
+                continue
+            seen_hosts.add(h)
+            found.append({"host": h, "url": f"{p.scheme or 'https'}://{p.netloc}/", "title": re.sub(r"\s+", " ", title_txt)[:90]})
+            if len(found) >= max_results:
+                break
+    except Exception as exc:
+        return {"ok": False, "target": target_host, "query": query, "competitors": [], "error": str(exc)}
+
+    return {"ok": True, "target": target_host, "query": query, "count": len(found), "competitors": found}
+
+
 def generate_client_audit_pdf(
     url: str,
     gsc_site: str = "",
@@ -1148,42 +1209,37 @@ def generate_client_audit_pdf(
     brand: str = "foundfast",
     offer_url: str = "",
     competitor_url: str = "",
+    auto_competitor: bool = False,
     compare_before: str = "",
     client_email: str = "",
     tier: str = "",
     auto_gsc: bool = True,
 ) -> dict[str, Any]:
-    """Run live multi-page crawl + Lighthouse (+ optional GSC, Competitor, Before/After) and render a 2-page PDF."""
+    """Run live multi-page crawl + sequential Lighthouse (+ optional GSC, Competitor, Before/After) and render a 2-page PDF."""
     crawl = crawl_site_signals(url, crawl_internal=True)
 
-    # Run target Lighthouse + optional competitor crawl/Lighthouse concurrently
+    resolved_comp = competitor_url.strip()
+    if not resolved_comp and auto_competitor:
+        disc = discover_competitors(crawl["final_url"], max_results=3)
+        if disc.get("competitors"):
+            resolved_comp = disc["competitors"][0]["url"]
+
+    # Run Mobile Lighthouse sequentially (never parallel Chrome instances) to eliminate CPU throttling noise
+    lh = (
+        {"ok": True, "scores": {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0}, "cwv": {}, "opportunities": []}
+        if skip_lighthouse
+        else run_lighthouse_mobile(crawl["final_url"])
+    )
+
     comp_data: dict[str, Any] | None = None
-    if competitor_url.strip():
-        def _run_target_lh() -> dict[str, Any]:
-            if skip_lighthouse:
-                return {"ok": True, "scores": {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0}, "cwv": {}, "opportunities": []}
-            return run_lighthouse_mobile(crawl["final_url"])
-
-        def _run_comp() -> dict[str, Any]:
-            cc = crawl_site_signals(competitor_url, crawl_internal=False)
-            clh = (
-                {"ok": True, "scores": {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0}, "cwv": {}, "opportunities": []}
-                if skip_lighthouse
-                else run_lighthouse_mobile(cc["final_url"])
-            )
-            return {"crawl": cc, "lighthouse": clh}
-
-        with ThreadPoolExecutor(max_workers=2) as ex:
-            f_lh = ex.submit(_run_target_lh)
-            f_comp = ex.submit(_run_comp)
-            lh = f_lh.result()
-            comp_data = f_comp.result()
-    else:
-        lh = (
+    if resolved_comp:
+        cc = crawl_site_signals(resolved_comp, crawl_internal=False)
+        clh = (
             {"ok": True, "scores": {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0}, "cwv": {}, "opportunities": []}
             if skip_lighthouse
-            else run_lighthouse_mobile(crawl["final_url"])
+            else run_lighthouse_mobile(cc["final_url"])
         )
+        comp_data = {"crawl": cc, "lighthouse": clh}
 
     resolved_gsc = gsc_site.strip()
     if resolved_gsc.lower() == "none":

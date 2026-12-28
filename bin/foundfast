@@ -23,6 +23,9 @@ case "$cmd" in
   sprint-kit|kit)
     exec google-stack sprint-kit "$@"
     ;;
+  competitors|comp)
+    exec google-stack competitors "$@"
+    ;;
   gsc)
     exec google-stack gsc "$@"
     ;;
@@ -37,7 +40,8 @@ case "$cmd" in
 FoundFast Audit & Fulfillment CLI (wraps google-stack-hub)
 
 Usage:
-  foundfast audit <url> [--competitor <url>] [--compare-before <json>] [--gsc-site <site>] [--client-email <email>]
+  foundfast audit <url> [--competitor <url> | --auto-competitor] [--compare-before <json>] [--gsc-site <site>] [--client-email <email>]
+  foundfast competitors <url> [--limit 5]
   foundfast history [--domain <filter>] [--status <status>]
   foundfast deliver <audit_id> [--to <email>] [--name <name>] [--dry-run]
   foundfast onboarding <domain> [--name <name>] [--tier deep|sprint]

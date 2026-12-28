@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import __version__
-from .client_audit import generate_client_audit_pdf
+from .client_audit import discover_competitors, generate_client_audit_pdf
 from .foundfast_ops import (
     AuditStore,
     deliver_audit_thunderbird,
@@ -113,6 +113,10 @@ def make_handler(store: StackStore):
                 all_sites = qs.get("all", ["0"])[0] == "1"
                 limit = int(qs.get("limit", ["25"])[0])
                 return self._send_json(fetch_foundfast_leads(include_all_sites=all_sites, limit=limit))
+            if path == "/api/foundfast/competitors":
+                target = qs.get("url", [""])[0]
+                limit = int(qs.get("limit", ["5"])[0])
+                return self._send_json(discover_competitors(target, max_results=limit))
             if path == "/api/foundfast/audits":
                 domain = qs.get("domain", [""])[0]
                 status_f = qs.get("status", [""])[0]

@@ -7,7 +7,7 @@ import json
 import sys
 
 from . import __version__
-from .client_audit import generate_client_audit_pdf
+from .client_audit import discover_competitors, generate_client_audit_pdf
 from .foundfast_ops import (
     AuditStore,
     deliver_audit_thunderbird,
@@ -150,6 +150,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pdf.add_argument("url", help="Target website URL (e.g. https://example.com)")
     p_pdf.add_argument("--gsc-site", default="", help="Verified Search Console property (auto-detected if omitted; pass 'none' to disable)")
     p_pdf.add_argument("--competitor", default="", help="Optional competitor URL for side-by-side Speed & AI Visibility benchmark")
+    p_pdf.add_argument("--auto-competitor", action="store_true", help="Auto-discover top organic competitor and benchmark head-to-head")
     p_pdf.add_argument("--compare-before", default="", help="Optional prior FoundFast audit .json path to render Before -> After Sprint Proof")
     p_pdf.add_argument("--client-email", default="", help="Optional client email to save with the audit record")
     p_pdf.add_argument("--out-dir", default=None, help="Output directory for PDF/HTML/JSON (default ~/NullAITech/client-audits)")
@@ -175,6 +176,10 @@ def main(argv: list[str] | None = None) -> int:
     p_onb.add_argument("domain", help="Client domain (e.g. clientbusiness.com)")
     p_onb.add_argument("--name", default="", help="Client first name")
     p_onb.add_argument("--tier", choices=["deep", "sprint"], default="deep")
+
+    p_comp = sub.add_parser("competitors", help="Auto-discover organic competitor domains for any website URL")
+    p_comp.add_argument("url", help="Target website URL")
+    p_comp.add_argument("--limit", type=int, default=5)
 
     # FoundFast Live Leads Bridge (netlify-forms-inbox :8197)
     p_leads = sub.add_parser("leads", help="Pull live FoundFast snapshot leads from netlify-forms-inbox (:8197)")
@@ -333,6 +338,7 @@ def main(argv: list[str] | None = None) -> int:
             brand=args.brand,
             offer_url=args.offer_url,
             competitor_url=args.competitor,
+            auto_competitor=args.auto_competitor,
             compare_before=args.compare_before,
             client_email=args.client_email,
         )
@@ -403,6 +409,16 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(res, indent=2))
             return 0
         print(f"Subject: {res['subject']}\n\n{res['instructions']}")
+        return 0
+
+    if args.cmd == "competitors":
+        res = discover_competitors(args.url, max_results=args.limit)
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+            return 0
+        print(f"Organic Competitors for {res.get('target')} (query: \"{res.get('query')}\"):")
+        for c in res.get("competitors", []):
+            print(f"  - {c['host']:<28s} {c['url']} | {c['title']}")
         return 0
 
     if args.cmd == "leads":
