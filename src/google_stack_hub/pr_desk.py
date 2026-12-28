@@ -325,12 +325,17 @@ def draft_journalist_pitch(
                 "buyers can read immediately."
             )
 
+    intro_proof = (
+        "from what I built and shipped in 2026:"
+        if is_neal and not any(k in q_low for k in ("seo", "search", "lighthouse", "speed", "overview"))
+        else "backed by our 2026 live site audit data:"
+    )
     subject = f"Source for {short_topic} — {profile['brand']}"
     body = (
         f"{greeting}\n\n"
         f"Saw your {plat_name} request"
         + (f" for {outlet.strip()}" if outlet.strip() else "")
-        + f" on {short_topic}. Sharing a concise, ready-to-use quote backed by our 2026 live site audit data:\n\n"
+        + f" on {short_topic}. Sharing a concise, ready-to-use quote {intro_proof}\n\n"
         f"\"{data_quote}\"\n\n"
         f"Happy to share the raw breakdown or a 1-sentence follow-up if helpful for your deadline.\n\n"
         f"Best,\n"
