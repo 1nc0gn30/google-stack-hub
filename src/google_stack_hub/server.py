@@ -12,6 +12,17 @@ from . import __version__
 from .client_audit import generate_client_audit_pdf
 from .foundfast_ops import fetch_foundfast_leads, generate_sprint_kit
 from .pr_desk import BRAND_EXPERT_BIOS, PR_PLATFORMS, PRStore, draft_journalist_pitch
+from .pr_autopilot import (
+    MAIL_PROVIDER_PRESETS,
+    PRAutopilotStore,
+    install_pr_timer,
+    load_mail_config,
+    save_mail_config,
+    scan_imap_digests,
+    scan_raw_digest,
+    send_pr_pitch,
+    test_mail_connection,
+)
 from .gsc import (
     gsc_inspect_url,
     gsc_list_sitemaps,
@@ -95,10 +106,14 @@ def make_handler(store: StackStore):
                 return self._send_json(fetch_foundfast_leads(include_all_sites=all_sites, limit=limit))
             if path == "/api/pr/overview":
                 pr_store = PRStore()
+                ap_store = PRAutopilotStore()
                 return self._send_json({
                     "ok": True,
                     "platforms": PR_PLATFORMS,
                     "bios": BRAND_EXPERT_BIOS,
+                    "mail": load_mail_config(mask_secret=True),
+                    "mail_presets": MAIL_PROVIDER_PRESETS,
+                    "queue": ap_store.list_queries(limit=40),
                     **pr_store.list_pitches(),
                 })
 
@@ -185,6 +200,57 @@ def make_handler(store: StackStore):
                         notes=str(body.get("notes", "")),
                     )
                     return self._send_json({"ok": True, "pitch": res, **pr_store.list_pitches()})
+                if path == "/api/pr/mail-config":
+                    cfg = save_mail_config(
+                        email_addr=str(body.get("email", "")),
+                        password=str(body.get("password", "")),
+                        provider=str(body.get("provider", "gmail")),
+                        from_name=str(body.get("from_name", "FoundFast Performance Team")),
+                        reply_to=str(body.get("reply_to", "")),
+                        imap_host=str(body.get("imap_host", "")),
+                        imap_port=int(body.get("imap_port", 0) or 0),
+                        smtp_host=str(body.get("smtp_host", "")),
+                        smtp_port=int(body.get("smtp_port", 0) or 0),
+                        daily_send_cap=int(body.get("daily_send_cap", 6) or 6),
+                        min_score=int(body.get("min_score", 55) or 55),
+                    )
+                    return self._send_json({"ok": True, "mail": cfg})
+                if path == "/api/pr/mail-test":
+                    res = test_mail_connection()
+                    return self._send_json(res, status=200 if res.get("ok") else 400)
+                if path == "/api/pr/scan":
+                    raw_text = str(body.get("raw_text", "") or "").strip()
+                    min_score = int(body.get("min_score", 55) or 55)
+                    notify_sig = bool(body.get("notify_signal", False))
+                    if raw_text:
+                        res = scan_raw_digest(
+                            raw_text=raw_text,
+                            platform_hint=str(body.get("platform", "")),
+                            min_score=min_score,
+                            notify_signal=notify_sig,
+                        )
+                    else:
+                        res = scan_imap_digests(
+                            since_days=int(body.get("since_days", 2) or 2),
+                            min_score=min_score,
+                            notify_signal=notify_sig,
+                        )
+                    return self._send_json(res, status=200 if res.get("ok") else 400)
+                if path == "/api/pr/send":
+                    res = send_pr_pitch(
+                        query_id=int(body.get("query_id", 0)),
+                        dry_run=bool(body.get("dry_run", False)),
+                        custom_subject=body.get("subject"),
+                        custom_body=body.get("body"),
+                    )
+                    return self._send_json(res, status=200 if res.get("ok") else 400)
+                if path == "/api/pr/dismiss":
+                    ap_store = PRAutopilotStore()
+                    rec = ap_store.mark_status(int(body.get("query_id", 0)), "dismissed")
+                    return self._send_json({"ok": True, "query": rec})
+                if path == "/api/pr/install-timer":
+                    res = install_pr_timer(enable=bool(body.get("enable", True)))
+                    return self._send_json(res)
                 return self._send_json({"error": "Unknown API endpoint"}, status=404)
             except Exception as exc:
                 return self._send_json({"ok": False, "error": str(exc)}, status=400)

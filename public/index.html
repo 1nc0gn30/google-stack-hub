@@ -413,23 +413,21 @@
     /* Tabs */
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
       margin-bottom: 16px;
-      scrollbar-width: thin;
     }
 
     .tab-btn {
       flex-shrink: 0;
-      padding: 10px 16px;
-      min-height: 44px;
-      border-radius: 12px;
+      padding: 9px 13px;
+      min-height: 42px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.86rem;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -744,12 +742,13 @@
     </section>
 
     <nav class="tabs" aria-label="Workspace views">
-      <button class="tab-btn active" data-tab="cadence" type="button">1. Daily &amp; Weekly Cadence (13)</button>
-      <button class="tab-btn" data-tab="gsc" type="button">2. Search Console SEO</button>
-      <button class="tab-btn" data-tab="oss" type="button">3. Google AI OSS Scout</button>
-      <button class="tab-btn" data-tab="notebooklm" type="button">4. NotebookLM Repo Packer</button>
-      <button class="tab-btn" data-tab="colab" type="button">5. Colab GPU Notebook Forge</button>
-      <button class="tab-btn" data-tab="directory" type="button">6. 31 Official Google AI Repos</button>
+      <button class="tab-btn active" data-tab="cadence" type="button">1. Cadence (13)</button>
+      <button class="tab-btn" data-tab="gsc" type="button">2. Search Console</button>
+      <button class="tab-btn" data-tab="oss" type="button">3. OSS Scout</button>
+      <button class="tab-btn" data-tab="notebooklm" type="button">4. NotebookLM</button>
+      <button class="tab-btn" data-tab="colab" type="button">5. Colab Forge</button>
+      <button class="tab-btn" data-tab="directory" type="button">6. Google AI Repos (31)</button>
+      <button class="tab-btn" data-tab="pr" type="button">7. FoundFast &amp; PR Autopilot</button>
     </nav>
 
     <!-- Tab 1: Cadence -->
@@ -886,6 +885,85 @@ Then:      google-stack gsc sites
           <input id="repoSearch" type="text" placeholder="Filter by name, SDK, ADK, Gemma, Edge..." style="max-width:300px" aria-label="Filter Google AI repositories" />
         </div>
         <div id="repoGrid" class="repo-grid"></div>
+      </div>
+    </section>
+
+    <!-- Tab 7: FoundFast Ops & Digital PR Autopilot -->
+    <section id="tab-pr" class="panel">
+      <div class="split-2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="section-head">
+            <h2>PR Mailbox &amp; 3x/Day Digest Autopilot</h2>
+            <span id="prMailBadge" class="status-dot status-warn">NOT CONNECTED</span>
+          </div>
+          <p class="hero-copy" style="margin-bottom:12px">
+            Connect the real email subscribed to <a href="https://www.sourceofsources.com/" target="_blank" rel="noopener" style="color:var(--gold)">Source of Sources</a> &amp; <a href="https://www.helpareporter.com/sources" target="_blank" rel="noopener" style="color:var(--gold)">HARO</a>. Credentials save locally to <code>~/.config/google-stack-hub/pr-mail.json</code> (chmod 600).
+          </p>
+          <div class="form-row">
+            <select id="prProvider" aria-label="Email provider" style="max-width:150px">
+              <option value="gmail">Gmail</option>
+              <option value="hostinger">Hostinger</option>
+              <option value="zoho">Zoho</option>
+              <option value="fastmail">Fastmail</option>
+              <option value="outlook">Outlook</option>
+            </select>
+            <input id="prEmail" type="text" placeholder="press@foundfast.online or your@gmail.com" style="flex:1;min-width:180px" aria-label="PR email address" />
+          </div>
+          <div class="form-row">
+            <input id="prPassword" type="password" placeholder="App Password / Mailbox Password" style="flex:1;min-width:180px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-family:'Space Grotesk',sans-serif;font-size:0.88rem" aria-label="PR mailbox password" />
+            <button id="prSaveMailBtn" class="btn-sm" type="button">Save Mailbox</button>
+            <button id="prTestMailBtn" class="btn-sm btn-ghost" type="button">Test Login</button>
+          </div>
+          <div class="form-row">
+            <button id="prScanImapBtn" class="btn-sm" type="button">Scan Inbox Now</button>
+            <button id="prInstallTimerBtn" class="btn-sm btn-ghost" type="button">Enable 3x/Day Timer</button>
+          </div>
+          <div id="prMailStatus" class="output-box">Ready. Subscribe your email to Source of Sources &amp; HARO, connect IMAP/SMTP here, and scan digests automatically.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>Instant Digest Parser (Paste SOS / HARO Email)</h2>
+            <button id="prScanPasteBtn" class="btn-sm" type="button">Parse, Score &amp; Draft</button>
+          </div>
+          <p class="hero-copy" style="margin-bottom:10px">
+            Paste any Source of Sources or HARO digest text. Auto-filters off-topic &amp; licensed-credential traps (zero SOS ban risk) and drafts human-voiced quotes backed by 2026 audit data.
+          </p>
+          <textarea id="prDigestPaste" placeholder="Paste full HARO or Source of Sources digest email here..."></textarea>
+          <div id="prScanResult" class="output-box" style="margin-top:10px">Waiting for inbox scan or pasted digest...</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-head">
+          <h2>Matched Journalist Queries Ready to Send</h2>
+          <button id="prRefreshQueueBtn" class="btn-sm btn-ghost" type="button">Refresh Queue</button>
+        </div>
+        <div id="prQueueList" class="issue-list">
+          <div class="output-box">No queued journalist queries yet. Scan your inbox or paste a digest above.</div>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="section-head">
+            <h2>FoundFast Live Leads &amp; Fulfillment</h2>
+            <button id="ffLoadLeadsBtn" class="btn-sm" type="button">Load Leads (:8197)</button>
+          </div>
+          <div class="form-row">
+            <input id="ffAuditUrl" type="text" placeholder="https://prospect-domain.com" style="flex:1;min-width:180px" aria-label="Website URL for FoundFast Audit PDF" />
+            <button id="ffRunAuditBtn" class="btn-sm" type="button">Generate 2-Page PDF</button>
+          </div>
+          <div id="ffLeadsBox" class="output-box">Click "Load Leads (:8197)" to pull incoming FoundFast snapshot requests or run an instant audit PDF.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>Tracked Press Placements &amp; Backlinks</h2>
+            <span id="prStatsSummary" class="cadence-tag">0 pitched</span>
+          </div>
+          <div id="prPitchesBox" class="output-box">No press pitches logged yet. Sent pitches from the queue above auto-log here.</div>
+        </div>
       </div>
     </section>
 
@@ -1297,6 +1375,192 @@ Then:      google-stack gsc sites
     document.getElementById("gscAuditBtn").addEventListener("click", runGscAudit);
     document.getElementById("gscInspectBtn").addEventListener("click", inspectGscUrl);
     document.getElementById("repoSearch").addEventListener("input", (e) => renderRepos(e.target.value));
+
+    async function loadPrOverview() {
+      if (!apiMode) return;
+      const data = await fetch("/api/pr/overview").then(r => r.json());
+      if (!data.ok) return;
+      const badge = document.getElementById("prMailBadge");
+      const mail = data.mail || {};
+      if (mail.configured) {
+        badge.className = "status-dot status-ok";
+        badge.textContent = `CONNECTED: ${mail.email}`;
+        document.getElementById("prEmail").value = mail.email || "";
+        document.getElementById("prProvider").value = mail.provider || "gmail";
+      } else {
+        badge.className = "status-dot status-warn";
+        badge.textContent = "NOT CONNECTED";
+      }
+
+      const sm = data.summary || { total: 0, published: 0, backlinks_live: 0, placement_rate_pct: 0 };
+      document.getElementById("prStatsSummary").textContent = `${sm.total} pitched · ${sm.backlinks_live} live links`;
+      const pitchesEl = document.getElementById("prPitchesBox");
+      if (!data.pitches || !data.pitches.length) {
+        pitchesEl.textContent = "No press pitches logged yet. Sent pitches from the queue above auto-log here.";
+      } else {
+        pitchesEl.textContent = data.pitches.map(p =>
+          `#${p.id} [${p.status}] ${p.platform}/${p.brand} — ${p.outlet || "TBD"}: ${p.topic}\n   -> ${p.published_url || p.target_url}`
+        ).join("\n\n");
+      }
+
+      const qList = document.getElementById("prQueueList");
+      const queries = (data.queue && data.queue.queries) ? data.queue.queries.filter(q => q.status !== "dismissed") : [];
+      if (!queries.length) {
+        qList.innerHTML = '<div class="output-box">No queued journalist queries yet. Scan your inbox or paste a digest above.</div>';
+        return;
+      }
+      qList.innerHTML = queries.map(q => `
+        <div class="issue-item" style="flex-direction:column;align-items:stretch">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+            <div>
+              <strong>#${q.id} [${esc(q.platform).toUpperCase()} · ${esc(q.brand)} · Score ${q.score}/100] ${esc(q.summary)}</strong>
+              <div class="issue-meta">Outlet: ${esc(q.outlet || "TBD")} · Journalist: ${esc(q.journalist || "Reporter")} · To: ${esc(q.reply_email || "(none)")} · Deadline: ${esc(q.deadline || "ASAP")} · Status: ${esc(q.status)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${q.status === "draft_ready" ? `<button class="btn-sm pr-send-btn" data-id="${q.id}" type="button">Send Pitch</button><button class="btn-sm btn-ghost pr-dry-btn" data-id="${q.id}" type="button">Preview</button><button class="btn-sm btn-ghost pr-dis-btn" data-id="${q.id}" type="button">Dismiss</button>` : `<span class="cadence-tag">${esc(q.status)}</span>`}
+            </div>
+          </div>
+          ${q.status === "draft_ready" ? `
+            <input type="text" class="pr-subj" data-id="${q.id}" value="${esc(q.draft_subject)}" aria-label="Pitch subject for query ${q.id}" style="margin-top:6px" />
+            <textarea class="pr-body" data-id="${q.id}" aria-label="Pitch body for query ${q.id}" style="min-height:110px">${esc(q.draft_body)}</textarea>
+          ` : ""}
+        </div>
+      `).join("");
+
+      qList.querySelectorAll(".pr-send-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.id);
+          const subj = qList.querySelector(`.pr-subj[data-id="${id}"]`)?.value || "";
+          const body = qList.querySelector(`.pr-body[data-id="${id}"]`)?.value || "";
+          btn.textContent = "Sending...";
+          const r = await fetch("/api/pr/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query_id: id, subject: subj, body, dry_run: false })
+          }).then(res => res.json());
+          document.getElementById("prScanResult").textContent = r.ok
+            ? `SENT Query #${id} -> ${r.to} (logged as Pitch #${r.pitch_id})`
+            : `Send blocked: ${r.error}`;
+          loadPrOverview();
+        });
+      });
+
+      qList.querySelectorAll(".pr-dry-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.id);
+          const subj = qList.querySelector(`.pr-subj[data-id="${id}"]`)?.value || "";
+          const body = qList.querySelector(`.pr-body[data-id="${id}"]`)?.value || "";
+          const r = await fetch("/api/pr/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query_id: id, subject: subj, body, dry_run: true })
+          }).then(res => res.json());
+          document.getElementById("prScanResult").textContent = r.ok
+            ? `[DRY-RUN PREVIEW]\nFrom: ${r.from}\nTo: ${r.to}\nSubject: ${r.subject}\nWords: ${r.word_count}\n\n${r.body}`
+            : `Preview error: ${r.error}`;
+        });
+      });
+
+      qList.querySelectorAll(".pr-dis-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await fetch("/api/pr/dismiss", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query_id: Number(btn.dataset.id) })
+          });
+          loadPrOverview();
+        });
+      });
+    }
+
+    document.getElementById("prSaveMailBtn").addEventListener("click", async () => {
+      const box = document.getElementById("prMailStatus");
+      const r = await fetch("/api/pr/mail-config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: document.getElementById("prProvider").value,
+          email: document.getElementById("prEmail").value.trim(),
+          password: document.getElementById("prPassword").value
+        })
+      }).then(res => res.json());
+      document.getElementById("prPassword").value = "";
+      box.textContent = r.ok ? `Saved mailbox ${r.mail.email} (${r.mail.provider}) -> ${r.mail.path}` : `Error: ${r.error}`;
+      loadPrOverview();
+    });
+
+    document.getElementById("prTestMailBtn").addEventListener("click", async () => {
+      const box = document.getElementById("prMailStatus");
+      box.textContent = "Testing IMAP & SMTP login...";
+      const r = await fetch("/api/pr/mail-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(res => res.json());
+      box.textContent = r.ok
+        ? `OK! IMAP connected (${r.imap_messages} inbox msgs) + SMTP authenticated for ${r.email}.`
+        : `Connection failed: ${r.error || r.imap_error || r.smtp_error}`;
+    });
+
+    document.getElementById("prScanImapBtn").addEventListener("click", async () => {
+      const box = document.getElementById("prScanResult");
+      box.textContent = "Scanning IMAP inbox for Source of Sources & HARO digests...";
+      const r = await fetch("/api/pr/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ since_days: 2, notify_signal: true })
+      }).then(res => res.json());
+      box.textContent = r.ok
+        ? `Scanned ${r.emails_checked} recent emails (${r.digests_found} PR digests) -> ${r.matched_count} matched | ${r.skipped_count} off-topic filtered | ${r.duplicates} dupes.`
+        : `Scan error: ${r.error}`;
+      loadPrOverview();
+    });
+
+    document.getElementById("prScanPasteBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("prDigestPaste").value.trim();
+      const box = document.getElementById("prScanResult");
+      if (!raw) { box.textContent = "Paste a Source of Sources or HARO digest first."; return; }
+      box.textContent = "Parsing, scoring relevance & drafting human-voiced pitches...";
+      const r = await fetch("/api/pr/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ raw_text: raw, notify_signal: false })
+      }).then(res => res.json());
+      box.textContent = r.ok
+        ? `Parsed ${r.parsed} queries -> ${r.matched_count} high-relevance drafts ready | ${r.skipped_count} off-topic filtered | ${r.duplicates} dupes.`
+        : `Parse error: ${r.error}`;
+      loadPrOverview();
+    });
+
+    document.getElementById("prInstallTimerBtn").addEventListener("click", async () => {
+      const box = document.getElementById("prMailStatus");
+      const r = await fetch("/api/pr/install-timer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enable: true }) }).then(res => res.json());
+      box.textContent = r.ok ? `${r.message}\nSchedule: ${(r.schedule || []).join(", ")} daily` : `Timer error: ${r.error}`;
+    });
+
+    document.getElementById("prRefreshQueueBtn").addEventListener("click", loadPrOverview);
+
+    document.getElementById("ffLoadLeadsBtn").addEventListener("click", async () => {
+      const box = document.getElementById("ffLeadsBox");
+      const r = await fetch("/api/foundfast/leads?all=1&limit=10").then(res => res.json());
+      if (!r.ok) { box.textContent = `Leads error: ${r.error}`; return; }
+      box.textContent = r.leads.length
+        ? r.leads.map(l => `[${(l.created_at || "").slice(0, 16)}] ${l.site_name} / ${l.form_name}\n  URL: ${l.website_url || "(none)"} | Email: ${l.email}`).join("\n\n")
+        : "No submissions yet.";
+    });
+
+    document.getElementById("ffRunAuditBtn").addEventListener("click", async () => {
+      const url = document.getElementById("ffAuditUrl").value.trim();
+      const box = document.getElementById("ffLeadsBox");
+      if (!url) { box.textContent = "Enter a website URL (e.g. https://example.com)."; return; }
+      box.textContent = `Running live Lighthouse + Crawl + AEO audit PDF for ${url} (~25s)...`;
+      const r = await fetch("/api/audit-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, brand: "foundfast" })
+      }).then(res => res.json());
+      box.textContent = r.ok
+        ? `OK! PDF saved -> ${r.pdf_path}\nLighthouse: Perf ${r.lighthouse_scores.performance} / A11y ${r.lighthouse_scores.accessibility} / BP ${r.lighthouse_scores.best_practices} / SEO ${r.lighthouse_scores.seo}`
+        : `Audit error: ${r.error}`;
+    });
+
+    document.querySelector('[data-tab="pr"]').addEventListener("click", loadPrOverview);
     document.getElementById("copySolBtn").addEventListener("click", async (e) => {
       try {
         await navigator.clipboard.writeText("GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK");
@@ -1307,7 +1571,13 @@ Then:      google-stack gsc sites
       }
     });
 
-    bootstrap();
+    bootstrap().then(() => {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      if (tabParam) {
+        const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabParam}"]`);
+        if (targetBtn) targetBtn.click();
+      }
+    });
   </script>
 </body>
 </html>

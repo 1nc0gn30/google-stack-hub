@@ -10,6 +10,17 @@ from . import __version__
 from .client_audit import generate_client_audit_pdf
 from .foundfast_ops import fetch_foundfast_leads, generate_sprint_kit
 from .pr_desk import BRAND_EXPERT_BIOS, PR_PLATFORMS, PRStore, draft_journalist_pitch
+from .pr_autopilot import (
+    MAIL_PROVIDER_PRESETS,
+    PRAutopilotStore,
+    install_pr_timer,
+    load_mail_config,
+    save_mail_config,
+    scan_imap_digests,
+    scan_raw_digest,
+    send_pr_pitch,
+    test_mail_connection,
+)
 from .engine import (
     StackStore,
     build_daily_brief,
@@ -178,6 +189,46 @@ def main(argv: list[str] | None = None) -> int:
     p_pru.add_argument("--published-url", default=None)
     p_pru.add_argument("--dr", type=int, default=None)
     p_pru.add_argument("--notes", default=None)
+
+    p_prmc = pr_sub.add_parser("mail-config", help="Configure local IMAP/SMTP mailbox for SOS & HARO automation (stored chmod 600)")
+    p_prmc.add_argument("--provider", choices=list(MAIL_PROVIDER_PRESETS.keys()) + ["custom"], default="gmail")
+    p_prmc.add_argument("--email", required=True, help="Real sender/receiver email subscribed to SOS & HARO")
+    p_prmc.add_argument("--password", required=True, help="Mailbox password or Gmail App Password")
+    p_prmc.add_argument("--from-name", default="FoundFast Performance Team")
+    p_prmc.add_argument("--reply-to", default="")
+    p_prmc.add_argument("--imap-host", default="")
+    p_prmc.add_argument("--imap-port", type=int, default=0)
+    p_prmc.add_argument("--smtp-host", default="")
+    p_prmc.add_argument("--smtp-port", type=int, default=0)
+    p_prmc.add_argument("--daily-cap", type=int, default=6)
+    p_prmc.add_argument("--min-score", type=int, default=55)
+
+    pr_sub.add_parser("mail-test", help="Test configured IMAP & SMTP credentials")
+
+    p_prsc = pr_sub.add_parser("scan", help="Scan SOS & HARO digests from IMAP inbox or local file, score relevance, and draft replies")
+    p_prsc.add_argument("--imap", action="store_true", help="Scan configured IMAP inbox")
+    p_prsc.add_argument("--file", default="", help="Scan a local .eml or .txt digest file instead of IMAP")
+    p_prsc.add_argument("--platform", default="", help="Optional hint: sos | haro | b2bwriter")
+    p_prsc.add_argument("--since-days", type=int, default=2, help="IMAP lookback window in days (default 2)")
+    p_prsc.add_argument("--min-score", type=int, default=55, help="Minimum relevance score 0-100 (default 55)")
+    p_prsc.add_argument("--notify-signal", action="store_true", help="Push high-match alerts to Signal bridge (:8768)")
+
+    p_prq = pr_sub.add_parser("queue", help="List scored & drafted journalist queries awaiting review or already sent")
+    p_prq.add_argument("--status", default="", help="draft_ready | sent | skipped | dismissed")
+    p_prq.add_argument("--min-score", type=int, default=0)
+    p_prq.add_argument("--limit", type=int, default=30)
+
+    p_prsnd = pr_sub.add_parser("send", help="Send a reviewed journalist pitch via SMTP and log to backlink tracker")
+    p_prsnd.add_argument("id", type=int, help="Query ID from `google-stack pr queue`")
+    p_prsnd.add_argument("--dry-run", action="store_true", help="Preview exact RFC-2822 email without sending")
+    p_prsnd.add_argument("--subject", default=None, help="Optional subject override")
+    p_prsnd.add_argument("--body", default=None, help="Optional body override")
+
+    p_prdis = pr_sub.add_parser("dismiss", help="Dismiss a queued journalist query so it won't be pitched")
+    p_prdis.add_argument("id", type=int)
+
+    p_prtm = pr_sub.add_parser("install-timer", help="Install 3x/day systemd user timer (6 AM, 1 PM, 6 PM) for SOS/HARO inbox scans")
+    p_prtm.add_argument("--no-enable", action="store_true", help="Write unit files without enabling timer")
 
     args = parser.parse_args(argv)
     store = StackStore()
@@ -364,6 +415,105 @@ def main(argv: list[str] | None = None) -> int:
                 notes=args.notes,
             )
             print(json.dumps(rec, indent=2) if args.as_json else f"[OK] Updated pitch #{rec['id']} -> {rec['status']} ({rec['published_url'] or rec['target_url']})")
+            return 0
+        if pcmd == "mail-config":
+            cfg = save_mail_config(
+                email_addr=args.email,
+                password=args.password,
+                provider=args.provider,
+                from_name=args.from_name,
+                reply_to=args.reply_to,
+                imap_host=args.imap_host,
+                imap_port=args.imap_port,
+                smtp_host=args.smtp_host,
+                smtp_port=args.smtp_port,
+                daily_send_cap=args.daily_cap,
+                min_score=args.min_score,
+            )
+            print(json.dumps(cfg, indent=2) if args.as_json else f"[OK] Saved PR mailbox ({cfg['email']} via {cfg['provider']}) -> {cfg['path']} (chmod 600)")
+            return 0
+        if pcmd == "mail-test":
+            res = test_mail_connection()
+            if args.as_json:
+                print(json.dumps(res, indent=2))
+            elif res.get("ok"):
+                print(f"[OK] PR Mailbox Connected ({res['email']}) | IMAP OK ({res['imap_messages']} inbox msgs) | SMTP OK")
+            else:
+                print(f"[ERR] PR Mailbox Test Failed: {res.get('error') or res.get('imap_error') or res.get('smtp_error')}", file=sys.stderr)
+            return 0 if res.get("ok") else 1
+        if pcmd == "scan":
+            if args.file:
+                from pathlib import Path as _Path
+                raw_txt = _Path(args.file).expanduser().read_text(encoding="utf-8", errors="ignore")
+                res = scan_raw_digest(
+                    raw_txt,
+                    platform_hint=args.platform,
+                    min_score=args.min_score,
+                    notify_signal=args.notify_signal,
+                )
+            else:
+                res = scan_imap_digests(
+                    since_days=args.since_days,
+                    min_score=args.min_score,
+                    notify_signal=args.notify_signal,
+                )
+            if args.as_json:
+                print(json.dumps(res, indent=2))
+            elif not res.get("ok"):
+                print(f"[ERR] {res.get('error')}", file=sys.stderr)
+                return 1
+            else:
+                print(
+                    f"[OK] PR Digest Scan: parsed={res['parsed']} | new_matches={res['matched_count']} | "
+                    f"skipped_offtopic={res['skipped_count']} | dupes={res['duplicates']}"
+                )
+                for q in res.get("matched", []):
+                    print(f"  #{q['id']} [{q['platform'].upper()} · {q['brand']} · {q['score']}/100] {q['outlet'] or 'Outlet TBD'} — {q['summary']}")
+                    print(f"      To: {q['reply_email'] or '(check digest)'} | Deadline: {q['deadline'] or 'ASAP'}")
+                    print(f"      Cmd: google-stack pr send {q['id']} --dry-run")
+            return 0
+        if pcmd == "queue":
+            ap_store = PRAutopilotStore()
+            data = ap_store.list_queries(status=args.status, min_score=args.min_score, limit=args.limit)
+            if args.as_json:
+                print(json.dumps(data, indent=2))
+            else:
+                sm = data["summary"]
+                print(f"PR Query Queue: {sm['draft_ready']} ready | {sm['sent']} sent | {sm['skipped']} skipped ({sm['total']} total)")
+                for q in data["queries"]:
+                    print(f"  #{q['id']} [{q['status']} · {q['score']}/100 · {q['platform']}/{q['brand']}] {q['outlet'] or 'TBD'}: {q['summary']}")
+                    if q["status"] == "draft_ready":
+                        print(f"      To: {q['reply_email']} | Deadline: {q['deadline'] or 'ASAP'} | Keywords: {q['matched_keywords']}")
+            return 0
+        if pcmd == "send":
+            res = send_pr_pitch(
+                query_id=args.id,
+                dry_run=args.dry_run,
+                custom_subject=args.subject,
+                custom_body=args.body,
+            )
+            if args.as_json:
+                print(json.dumps(res, indent=2))
+            elif not res.get("ok"):
+                print(f"[ERR] {res.get('error')}", file=sys.stderr)
+                return 1
+            elif res.get("dry_run"):
+                print(f"[DRY-RUN] Query #{res['query_id']} ({res['word_count']} words)")
+                print(f"From:    {res['from']}")
+                print(f"To:      {res['to']}")
+                print(f"Subject: {res['subject']}\n")
+                print(res["body"])
+            else:
+                print(f"[OK] Sent PR pitch for Query #{res['query_id']} -> {res['to']} (logged as Pitch #{res['pitch_id']})")
+            return 0
+        if pcmd == "dismiss":
+            ap_store = PRAutopilotStore()
+            rec = ap_store.mark_status(args.id, "dismissed")
+            print(json.dumps(rec, indent=2) if args.as_json else f"[OK] Dismissed PR query #{rec['id']}")
+            return 0
+        if pcmd == "install-timer":
+            res = install_pr_timer(enable=not args.no_enable)
+            print(json.dumps(res, indent=2) if args.as_json else f"[OK] {res['message']} ({res['timer_path']})")
             return 0
 
     if args.cmd == "serve":
