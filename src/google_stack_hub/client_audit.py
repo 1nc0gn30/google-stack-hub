@@ -27,8 +27,30 @@ from typing import Any
 from .gsc import gsc_list_sitemaps, gsc_long_tail_queries
 
 DEFAULT_AUDIT_OUT_DIR = Path.home() / "NullAITech" / "client-audits"
-OFFER_URL = "https://www.nealfrazier.tech/offerings"
 USER_AGENT = "GoogleStackHub-AuditBot/1.0 (+https://757tech.pro)"
+
+BRAND_PROFILES: dict[str, dict[str, str]] = {
+    "757tech": {
+        "id": "757tech",
+        "mark": "757",
+        "name": "Neal Frazier Tech / 757 Tech Pro",
+        "subtitle": "Google & AI Search Deep Audit Report",
+        "offer_url": "https://www.nealfrazier.tech/offerings",
+        "contact_line": "CALL / TEXT: (948) 204-7987 &nbsp;&bull;&nbsp; 757tech.pro &nbsp;&bull;&nbsp; nealfrazier.tech/offerings",
+        "foot_left": "NEAL FRAZIER TECH &bull; 757 TECH PRO &bull; VIRGINIA BEACH, VA",
+        "foot_left_p2": "DIRECT ENGINEERING BY NEAL FRAZIER &bull; ZERO AGENCY LOCK-IN",
+    },
+    "foundfast": {
+        "id": "foundfast",
+        "mark": "FF",
+        "name": "FoundFast",
+        "subtitle": "Website Speed, Search Console & AI Visibility Audit",
+        "offer_url": "https://foundfast.online",
+        "contact_line": "CALL / TEXT: (948) 204-7987 &nbsp;&bull;&nbsp; foundfast.online &nbsp;&bull;&nbsp; Hampton Roads &amp; Remote US",
+        "foot_left": "FOUNDFAST &bull; LOAD FAST. GET FOUND FAST. &bull; HAMPTON ROADS &amp; REMOTE US",
+        "foot_left_p2": "FOUNDFAST ENGINEERING &bull; ZERO RETAINERS &bull; 100% CODE OWNERSHIP",
+    },
+}
 
 
 def _normalize_url(raw: str) -> str:
@@ -434,14 +456,16 @@ def _score_color(val: int) -> str:
     return "#B91C1C"
 
 
-def _render_html(report: dict[str, Any]) -> str:
+def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_override: str = "") -> str:
     crawl = report["crawl"]
     lh = report["lighthouse"]
     gsc = report.get("gsc")
     roadmap = report["roadmap"]
     scores = lh.get("scores", {"performance": 0, "accessibility": 0, "best_practices": 0, "seo": 0})
     cwv = lh.get("cwv", {})
-    qr_svg = _generate_qr_svg(OFFER_URL)
+    prof = BRAND_PROFILES.get(brand.lower(), BRAND_PROFILES["foundfast"])
+    qr_target = offer_url_override.strip() or prof["offer_url"]
+    qr_svg = _generate_qr_svg(qr_target)
 
     def badge(ok: bool, good: str = "PASS", bad: str = "FIX") -> str:
         cls = "pill-ok" if ok else "pill-warn"
@@ -621,10 +645,10 @@ def _render_html(report: dict[str, Any]) -> str:
     <div>
       <header class="header">
         <div class="brand">
-          <div class="mark">757</div>
+          <div class="mark">{html.escape(prof['mark'])}</div>
           <div>
-            <div class="brand-title">Neal Frazier Tech / 757 Tech Pro</div>
-            <div class="brand-sub">Google &amp; AI Search Deep Audit Report</div>
+            <div class="brand-title">{html.escape(prof['name'])}</div>
+            <div class="brand-sub">{html.escape(prof['subtitle'])}</div>
           </div>
         </div>
         <div class="meta-pill">GENERATED {html.escape(report['generated_on'])}</div>
@@ -693,7 +717,7 @@ def _render_html(report: dict[str, Any]) -> str:
     </div>
 
     <footer class="page-foot">
-      <span>NEAL FRAZIER TECH &bull; 757 TECH PRO &bull; VIRGINIA BEACH, VA</span>
+      <span>{prof['foot_left']}</span>
       <span>PAGE 1 OF 2 &bull; {html.escape(crawl['host'].upper())}</span>
     </footer>
   </section>
@@ -704,7 +728,7 @@ def _render_html(report: dict[str, Any]) -> str:
     <div>
       <header class="header">
         <div class="brand">
-          <div class="mark">757</div>
+          <div class="mark">{html.escape(prof['mark'])}</div>
           <div>
             <div class="brand-title">30-Day Search &amp; AI Visibility Roadmap</div>
             <div class="brand-sub">{html.escape(crawl['host'])} &bull; Execution Plan</div>
@@ -728,14 +752,14 @@ def _render_html(report: dict[str, Any]) -> str:
           <p>
             Hand this roadmap to your own developer — or apply 100% of your $149 Audit fee toward our Done-For-You Speed &amp; Search Sprint within 30 days. We engineer 90–100 Mobile Lighthouse scores, inject GEO direct answers &amp; FAQPage Schema, ship 2–3 targeted local landing pages, and submit to Google &amp; Bing/ChatGPT IndexNow.
           </p>
-          <div class="offer-contact">CALL / TEXT: (948) 204-7987 &nbsp;&bull;&nbsp; 757tech.pro &nbsp;&bull;&nbsp; nealfrazier.tech/offerings</div>
+          <div class="offer-contact">{prof['contact_line']}</div>
         </div>
         <div class="qr-wrap">{qr_svg}</div>
       </div>
     </div>
 
     <footer class="page-foot">
-      <span>DIRECT ENGINEERING BY NEAL FRAZIER &bull; ZERO AGENCY LOCK-IN</span>
+      <span>{prof['foot_left_p2']}</span>
       <span>PAGE 2 OF 2 &bull; {html.escape(crawl['host'].upper())}</span>
     </footer>
   </section>
@@ -750,6 +774,8 @@ def generate_client_audit_pdf(
     out_dir: str | None = None,
     days: int = 90,
     skip_lighthouse: bool = False,
+    brand: str = "foundfast",
+    offer_url: str = "",
 ) -> dict[str, Any]:
     """Run live crawl + Lighthouse (+ optional GSC GEO regex) and render a 2-page PDF."""
     crawl = crawl_site_signals(url)
@@ -764,6 +790,7 @@ def generate_client_audit_pdf(
     today_str = date.today().isoformat()
     report = {
         "generated_on": today_str,
+        "brand": brand,
         "crawl": crawl,
         "lighthouse": lh,
         "gsc": gsc,
@@ -778,7 +805,7 @@ def generate_client_audit_pdf(
     pdf_path = dest_dir / f"{base_name}.pdf"
     json_path = dest_dir / f"{base_name}.json"
 
-    html_content = _render_html(report)
+    html_content = _render_html(report, brand=brand, offer_url_override=offer_url)
     html_path.write_text(html_content, encoding="utf-8")
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 

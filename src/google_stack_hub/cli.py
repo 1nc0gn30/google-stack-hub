@@ -129,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     p_pdf.add_argument("--gsc-site", default="", help="Optional verified Search Console property (e.g. sc-domain:757tech.pro)")
     p_pdf.add_argument("--out-dir", default=None, help="Output directory for PDF/HTML/JSON (default ~/NullAITech/client-audits)")
     p_pdf.add_argument("--days", type=int, default=90, help="GSC lookback window in days (default 90)")
+    p_pdf.add_argument("--brand", choices=["foundfast", "757tech"], default="foundfast", help="PDF report branding profile (default: foundfast)")
+    p_pdf.add_argument("--offer-url", default="", help="Optional custom QR destination URL")
     p_pdf.add_argument("--skip-lighthouse", action="store_true", help="Skip Lighthouse for quick crawl-only preview")
 
     args = parser.parse_args(argv)
@@ -194,6 +196,8 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=args.out_dir,
             days=args.days,
             skip_lighthouse=args.skip_lighthouse,
+            brand=args.brand,
+            offer_url=args.offer_url,
         )
         if args.as_json:
             print(json.dumps(res, indent=2))
