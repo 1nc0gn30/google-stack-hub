@@ -46,9 +46,9 @@ BRAND_PROFILES: dict[str, dict[str, str]] = {
         "name": "FoundFast",
         "subtitle": "Website Speed, Search Console & AI Visibility Audit",
         "offer_url": "https://foundfast.online",
-        "contact_line": "CALL / TEXT: (948) 204-7987 &nbsp;&bull;&nbsp; foundfast.online &nbsp;&bull;&nbsp; Hampton Roads &amp; Remote US",
-        "foot_left": "FOUNDFAST &bull; LOAD FAST. GET FOUND FAST. &bull; HAMPTON ROADS &amp; REMOTE US",
-        "foot_left_p2": "FOUNDFAST ENGINEERING &bull; ZERO RETAINERS &bull; 100% CODE OWNERSHIP",
+        "contact_line": "CALL / TEXT: (948) 204-7987 &nbsp;&bull;&nbsp; foundfast.online &nbsp;&bull;&nbsp; Nationwide US",
+        "foot_left": "FOUNDFAST &bull; LOAD IN MILLISECONDS. GET CITED BY EVERY AI. &bull; NATIONWIDE US",
+        "foot_left_p2": "FOUNDFAST ENGINEERING &bull; ZERO MONTHLY RETAINERS &bull; 100% CODE OWNERSHIP",
     },
 }
 
@@ -203,6 +203,17 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
         except Exception:
             sitemap_urls = len(re.findall(r"<loc>", sm_body, re.IGNORECASE))
 
+    # llms.txt check (AI answer-engine manifest)
+    llms_status, _, _, llms_body = _fetch_text(f"{origin}/llms.txt", timeout=8)
+    has_llms_txt = llms_status == 200 and len(llms_body.strip()) > 30 and "<html" not in llms_body[:200].lower()
+
+    local_types = {
+        "LocalBusiness", "ProfessionalService", "HomeAndConstructionBusiness",
+        "RoofingContractor", "Plumber", "HVACBusiness", "AutoRepair", "Dentist",
+        "LegalService", "MedicalBusiness", "Restaurant", "Electrician",
+    }
+    has_local_schema = any(t in local_types for t in schema_types)
+
     return {
         "input_url": norm_url,
         "final_url": final_url,
@@ -225,6 +236,8 @@ def crawl_site_signals(url: str) -> dict[str, Any]:
         "twitter_card": twitter_tags.get("twitter:card", ""),
         "schema_types": schema_types,
         "has_faq_schema": "FAQPage" in schema_types,
+        "has_local_schema": has_local_schema,
+        "has_llms_txt": has_llms_txt,
         "robots_ok": robots_ok,
         "robots_has_sitemap": robots_has_sitemap,
         "ai_bots_blocked": ai_bots_blocked,
@@ -545,14 +558,14 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
   <title>Google &amp; AI Search Deep Audit — {html.escape(crawl['host'])}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     @page {{ size: 8.5in 11in; margin: 0; }}
     *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
     :root {{
-      --paper: #FAF8F3; --white: #FFFFFF; --ink: #0B192C; --muted: #3A4B5E;
-      --soft: #5C6D80; --rule: #DDD6C7; --emerald: #0F766E; --emerald-soft: #E6F4F1;
-      --gold: #9A6B16; --gold-bright: #D4AF37; --warn: #B45309; --warn-soft: #FEF3C7;
+      --paper: #FFFFFF; --white: #F8FAFC; --ink: #05060A; --muted: #334155;
+      --soft: #64748B; --rule: #CBD5E1; --emerald: #059669; --emerald-soft: #ECFDF5;
+      --gold: #2563EB; --gold-bright: #34D399; --warn: #B45309; --warn-soft: #FEF3C7;
     }}
     html, body {{
       width: 8.5in; background: var(--paper); color: var(--ink);
@@ -565,22 +578,22 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
       background: var(--paper); overflow: hidden; page-break-after: always;
     }}
     .page:last-child {{ page-break-after: auto; }}
-    .top-bar {{ position: absolute; top: 0; left: 0; right: 0; height: 6px;
-      background: linear-gradient(90deg, var(--ink) 0%, var(--emerald) 68%, var(--gold-bright) 100%); }}
+    .top-bar {{ position: absolute; top: 0; left: 0; right: 0; height: 5px;
+      background: linear-gradient(90deg, #05060A 0%, #2563EB 60%, #10B981 100%); }}
     .header {{ display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 10px; border-bottom: 1.5px solid var(--rule); margin-bottom: 14px; }}
+      padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 14px; }}
     .brand {{ display: flex; align-items: center; gap: 10px; }}
-    .mark {{ width: 28px; height: 28px; border-radius: 6px; background: var(--ink); color: var(--gold-bright);
+    .mark {{ width: 28px; height: 28px; border-radius: 6px; background: var(--ink); color: #34D399;
       display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12px; }}
     .brand-title {{ font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }}
     .brand-sub {{ font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: 0.12em; color: var(--soft); text-transform: uppercase; }}
     .meta-pill {{ font-family: 'JetBrains Mono', monospace; font-size: 8.8px; font-weight: 700; color: var(--emerald);
-      background: var(--emerald-soft); border: 1px solid rgba(15,118,110,0.25); padding: 4px 10px; border-radius: 999px; }}
+      background: var(--emerald-soft); border: 1px solid rgba(5,150,105,0.28); padding: 4px 10px; border-radius: 6px; }}
     .hero {{ margin-bottom: 14px; }}
     .eyebrow {{ font-family: 'JetBrains Mono', monospace; font-size: 8.8px; font-weight: 700; letter-spacing: 0.16em;
       text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }}
-    h1 {{ font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }}
-    h1 em {{ font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; color: var(--emerald); font-size: 30px; }}
+    h1 {{ font-size: 26px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }}
+    h1 em {{ font-style: normal; color: #2563EB; }}
     .hero-sub {{ margin-top: 5px; font-size: 11px; color: var(--muted); line-height: 1.42; }}
     .scores-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }}
     .score-card {{ background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 11px 12px; text-align: center; }}
@@ -691,7 +704,9 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
           <div class="h-row"><span>robots.txt &amp; AI Bots Allowed</span><span class="h-val">{badge(crawl['robots_ok'] and not crawl['ai_bots_blocked'])}</span></div>
           <div class="h-row"><span>XML Sitemap URLs</span><span class="h-val">{crawl['sitemap_url_count']} URLs {badge(crawl['sitemap_ok'])}</span></div>
           <div class="h-row"><span>OpenGraph / Social Image</span><span class="h-val">{badge(crawl['og_complete'])}</span></div>
-          <div class="h-row"><span>FAQPage Schema (AI Overviews)</span><span class="h-val">{badge(crawl['has_faq_schema'])}</span></div>
+          <div class="h-row"><span>LocalBusiness &amp; FAQPage Schema</span><span class="h-val">{badge(crawl.get('has_local_schema', False) and crawl['has_faq_schema'])}</span></div>
+          <div class="h-row"><span>AI Manifest (/llms.txt)</span><span class="h-val">{badge(crawl.get('has_llms_txt', False))}</span></div>
+          <div class="h-row"><span>HTTPS Security Headers</span><span class="h-val">{badge(crawl.get('security_headers', {}).get('x_content_type_options', False))}</span></div>
         </div>
         <div style="margin-top:8px;font-size:9.2px;color:var(--soft);"><strong>Detected JSON-LD Schema Types:</strong> {html.escape(schema_list)}</div>
       </div>

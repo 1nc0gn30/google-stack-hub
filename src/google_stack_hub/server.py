@@ -10,6 +10,8 @@ from urllib.parse import parse_qs, urlparse
 
 from . import __version__
 from .client_audit import generate_client_audit_pdf
+from .foundfast_ops import fetch_foundfast_leads, generate_sprint_kit
+from .pr_desk import BRAND_EXPERT_BIOS, PR_PLATFORMS, PRStore, draft_journalist_pitch
 from .gsc import (
     gsc_inspect_url,
     gsc_list_sitemaps,
@@ -87,6 +89,18 @@ def make_handler(store: StackStore):
                     return self._send_json({"ok": True, **gsc_site_audit(site_url, days=days)})
                 except Exception as exc:
                     return self._send_json({"ok": False, "error": str(exc)}, status=400)
+            if path == "/api/foundfast/leads":
+                all_sites = qs.get("all", ["0"])[0] == "1"
+                limit = int(qs.get("limit", ["25"])[0])
+                return self._send_json(fetch_foundfast_leads(include_all_sites=all_sites, limit=limit))
+            if path == "/api/pr/overview":
+                pr_store = PRStore()
+                return self._send_json({
+                    "ok": True,
+                    "platforms": PR_PLATFORMS,
+                    "bios": BRAND_EXPERT_BIOS,
+                    **pr_store.list_pitches(),
+                })
 
             # Serve static files from public/
             rel = "index.html" if path in ("/", "") else path.lstrip("/")
@@ -138,8 +152,39 @@ def make_handler(store: StackStore):
                         out_dir=body.get("out_dir") or None,
                         days=int(body.get("days", 90)),
                         skip_lighthouse=bool(body.get("skip_lighthouse", False)),
+                        brand=str(body.get("brand", "foundfast")),
                     )
                     return self._send_json(res, status=200 if res.get("ok") else 400)
+                if path == "/api/foundfast/sprint-kit":
+                    res = generate_sprint_kit(
+                        url=str(body.get("url", "")),
+                        business_name=str(body.get("business_name", "Client Business")),
+                        city=str(body.get("city", "United States")),
+                        phone=str(body.get("phone", "")),
+                        services=body.get("services") or [],
+                    )
+                    return self._send_json(res)
+                if path == "/api/pr/draft":
+                    res = draft_journalist_pitch(
+                        query=str(body.get("query", "")),
+                        brand=str(body.get("brand", "foundfast")),
+                        platform=str(body.get("platform", "sos")),
+                        journalist=str(body.get("journalist", "")),
+                        outlet=str(body.get("outlet", "")),
+                    )
+                    return self._send_json({"ok": True, **res})
+                if path == "/api/pr/pitches":
+                    pr_store = PRStore()
+                    res = pr_store.add_pitch(
+                        platform=str(body.get("platform", "sos")),
+                        brand=str(body.get("brand", "foundfast")),
+                        topic=str(body.get("topic", "")),
+                        target_url=str(body.get("target_url", "https://foundfast.online/")),
+                        outlet=str(body.get("outlet", "")),
+                        journalist=str(body.get("journalist", "")),
+                        notes=str(body.get("notes", "")),
+                    )
+                    return self._send_json({"ok": True, "pitch": res, **pr_store.list_pitches()})
                 return self._send_json({"error": "Unknown API endpoint"}, status=404)
             except Exception as exc:
                 return self._send_json({"ok": False, "error": str(exc)}, status=400)

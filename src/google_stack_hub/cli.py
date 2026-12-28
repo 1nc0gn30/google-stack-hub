@@ -8,6 +8,8 @@ import sys
 
 from . import __version__
 from .client_audit import generate_client_audit_pdf
+from .foundfast_ops import fetch_foundfast_leads, generate_sprint_kit
+from .pr_desk import BRAND_EXPERT_BIOS, PR_PLATFORMS, PRStore, draft_journalist_pitch
 from .engine import (
     StackStore,
     build_daily_brief,
@@ -133,6 +135,50 @@ def main(argv: list[str] | None = None) -> int:
     p_pdf.add_argument("--offer-url", default="", help="Optional custom QR destination URL")
     p_pdf.add_argument("--skip-lighthouse", action="store_true", help="Skip Lighthouse for quick crawl-only preview")
 
+    # FoundFast Live Leads Bridge (netlify-forms-inbox :8197)
+    p_leads = sub.add_parser("leads", help="Pull live FoundFast snapshot leads from netlify-forms-inbox (:8197)")
+    p_leads.add_argument("--all", action="store_true", dest="all_sites", help="Show recent leads across all 51 Netlify sites")
+    p_leads.add_argument("--limit", type=int, default=20)
+    p_leads.add_argument("--run-next", action="store_true", help="Automatically run FoundFast audit-pdf on the newest lead URL")
+
+    # Step 03 ($495) FoundFast Sprint Delivery Kit Generator
+    p_kit = sub.add_parser("sprint-kit", help="Generate a complete Step 03 ($495) FoundFast Client Delivery Kit (JSON-LD, robots.txt, llms.txt, IndexNow)")
+    p_kit.add_argument("url", help="Client website URL (e.g. https://clientdomain.com)")
+    p_kit.add_argument("--biz", required=True, help="Client business name")
+    p_kit.add_argument("--city", default="United States", help="Primary service area (e.g. Austin, TX)")
+    p_kit.add_argument("--phone", default="", help="Client business phone")
+    p_kit.add_argument("--service", action="append", default=[], help="Core service (repeatable)")
+    p_kit.add_argument("--out-dir", default=None, help="Output base directory")
+
+    # Digital PR & Backlink Desk (Source of Sources + HARO + Featured + Qwoted)
+    p_pr = sub.add_parser("pr", help="Digital PR & Backlink Desk (Source of Sources, HARO, Featured, Qwoted)")
+    pr_sub = p_pr.add_subparsers(dest="pr_cmd")
+    pr_sub.add_parser("platforms", help="List active press & journalist-query platforms (SOS, HARO, Featured, Qwoted)")
+    pr_sub.add_parser("bios", help="Show brand-pure spokesperson bios and verified proof stats")
+    p_prd = pr_sub.add_parser("draft", help="Draft a quote-ready human journalist pitch backed by first-party data")
+    p_prd.add_argument("--query", required=True, help="Journalist query text from SOS/HARO email")
+    p_prd.add_argument("--brand", choices=sorted(BRAND_EXPERT_BIOS.keys()), default="foundfast")
+    p_prd.add_argument("--platform", default="sos", help="sos | haro | featured | qwoted | b2bwriter")
+    p_prd.add_argument("--journalist", default="", help="Journalist first name")
+    p_prd.add_argument("--outlet", default="", help="Publication / outlet name")
+    p_pra = pr_sub.add_parser("add", help="Log a sent press pitch into the SQLite backlink tracker")
+    p_pra.add_argument("--platform", default="sos")
+    p_pra.add_argument("--brand", default="foundfast")
+    p_pra.add_argument("--topic", required=True)
+    p_pra.add_argument("--target-url", required=True)
+    p_pra.add_argument("--outlet", default="")
+    p_pra.add_argument("--journalist", default="")
+    p_pra.add_argument("--notes", default="")
+    p_prl = pr_sub.add_parser("list", help="List tracked PR pitches and placement conversion rate")
+    p_prl.add_argument("--status", default="")
+    p_prl.add_argument("--brand", default="")
+    p_pru = pr_sub.add_parser("update", help="Update pitch status (replied/published/backlink_live) and live URL")
+    p_pru.add_argument("id", type=int)
+    p_pru.add_argument("--status", choices=["pitched", "replied", "published", "backlink_live", "declined"])
+    p_pru.add_argument("--published-url", default=None)
+    p_pru.add_argument("--dr", type=int, default=None)
+    p_pru.add_argument("--notes", default=None)
+
     args = parser.parse_args(argv)
     store = StackStore()
 
@@ -210,6 +256,115 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         print(f"[ERR] Audit PDF failed: {res.get('error', 'unknown error')}", file=sys.stderr)
         return 1
+
+    if args.cmd == "leads":
+        res = fetch_foundfast_leads(include_all_sites=args.all_sites, limit=args.limit)
+        if args.run_next and res.get("ok") and res.get("leads"):
+            first = next((l for l in res["leads"] if l.get("website_url")), None)
+            if first:
+                res["auto_audit"] = generate_client_audit_pdf(url=first["website_url"], brand="foundfast")
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+            return 0 if res.get("ok") else 1
+        if not res.get("ok"):
+            print(f"[ERR] {res.get('error')}", file=sys.stderr)
+            return 1
+        print(f"FoundFast Leads ({res['scope']}) — {res['count']} matching / {res['total_scanned']} recent submissions")
+        for ld in res["leads"]:
+            print(f"  - [{ld['created_at'][:16]}] {ld['site_name']} / {ld['form_name']} | URL: {ld['website_url'] or '(none)'} | Email: {ld['email']} | {ld['tier']}")
+        if not res["leads"]:
+            print("  (No FoundFast free-snapshot leads yet — form is live at https://foundfast.online/#request-audit)")
+        if "auto_audit" in res:
+            aa = res["auto_audit"]
+            print(f"\n[AUTO-AUDIT] {'OK -> ' + aa['pdf_path'] if aa.get('ok') else 'ERR: ' + aa.get('error', '')}")
+        return 0
+
+    if args.cmd == "sprint-kit":
+        res = generate_sprint_kit(
+            url=args.url,
+            business_name=args.biz,
+            city=args.city,
+            phone=args.phone,
+            services=args.service,
+            out_dir=args.out_dir,
+        )
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+            return 0
+        print(f"[OK] Built FoundFast Step 03 Sprint Delivery Kit -> {res['kit_dir']}")
+        print(f"     IndexNow Key: {res['indexnow_key']}")
+        print(f"     Files: {', '.join(res['files'])}")
+        return 0
+
+    if args.cmd == "pr":
+        pcmd = getattr(args, "pr_cmd", None) or "platforms"
+        pr_store = PRStore()
+        if pcmd == "platforms":
+            if args.as_json:
+                print(json.dumps({"platforms": PR_PLATFORMS}, indent=2))
+            else:
+                print("Digital PR & High-Authority Backlink Platforms:")
+                for p in PR_PLATFORMS:
+                    print(f"  - {p['name']} ({p['url']}) — {p['cost']} | {p['cadence']}")
+                    print(f"    Rule: {p['strict_rule']}")
+            return 0
+        if pcmd == "bios":
+            if args.as_json:
+                print(json.dumps({"bios": BRAND_EXPERT_BIOS}, indent=2))
+            else:
+                for bid, b in BRAND_EXPERT_BIOS.items():
+                    print(f"\n[{bid}] {b['title']} — {b['url']}")
+                    print(f"  Bio: {b['bio']}")
+                    for st in b["proof_stats"]:
+                        print(f"  * {st}")
+            return 0
+        if pcmd == "draft":
+            draft = draft_journalist_pitch(
+                query=args.query,
+                brand=args.brand,
+                platform=args.platform,
+                journalist=args.journalist,
+                outlet=args.outlet,
+            )
+            if args.as_json:
+                print(json.dumps(draft, indent=2))
+            else:
+                print(f"Subject: {draft['subject']}\n")
+                print(draft["pitch_text"])
+                print(f"({draft['word_count']} words — ready to personalize 1 line & send)")
+            return 0
+        if pcmd == "add":
+            rec = pr_store.add_pitch(
+                platform=args.platform,
+                brand=args.brand,
+                topic=args.topic,
+                target_url=args.target_url,
+                outlet=args.outlet,
+                journalist=args.journalist,
+                notes=args.notes,
+            )
+            print(json.dumps(rec, indent=2) if args.as_json else f"[OK] Logged PR pitch #{rec['id']} ({rec['platform']} · {rec['brand']} -> {rec['target_url']})")
+            return 0
+        if pcmd == "list":
+            data = pr_store.list_pitches(status=args.status, brand=args.brand)
+            if args.as_json:
+                print(json.dumps(data, indent=2))
+            else:
+                sm = data["summary"]
+                print(f"PR & Backlink Tracker: {sm['total']} pitched | {sm['published']} published | {sm['backlinks_live']} live backlinks ({sm['placement_rate_pct']}% rate)")
+                for r in data["pitches"]:
+                    print(f"  #{r['id']} [{r['status']}] {r['platform']}/{r['brand']} — {r['outlet'] or 'outlet TBD'}: {r['topic']} -> {r['published_url'] or r['target_url']}")
+            return 0
+        if pcmd == "update":
+            rec = pr_store.update_pitch(
+                pitch_id=args.id,
+                status=args.status,
+                published_url=args.published_url,
+                dr_estimate=args.dr,
+                notes=args.notes,
+            )
+            print(json.dumps(rec, indent=2) if args.as_json else f"[OK] Updated pitch #{rec['id']} -> {rec['status']} ({rec['published_url'] or rec['target_url']})")
+            return 0
 
     if args.cmd == "serve":
         run_server(host=args.host, port=args.port)

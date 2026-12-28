@@ -278,15 +278,25 @@ def run_doctor(force_refresh: bool = False) -> dict[str, Any]:
         cli_results = list(pool.map(_probe_cli, cli_specs))
         gcloud_authed = auth_fut.result()
 
-    gws_authed = any(
-        p.exists()
-        for p in [
-            Path.home() / ".config" / "gws" / "credentials.json",
-            Path.home() / ".config" / "gws" / "token.json",
-            Path.home() / ".hermes" / "google_token.json",
-            Path.home() / ".hermes" / "credentials" / "google_accounts.json",
-        ]
-    )
+    gws_authed = False
+    if shutil.which("gws"):
+        rc_gws, out_gws = _run_quick(["gws", "auth", "status"], timeout=3.0)
+        if rc_gws == 0 and out_gws:
+            try:
+                gws_st = json.loads(out_gws)
+                gws_authed = str(gws_st.get("auth_method", "none")).lower() not in ("", "none")
+            except Exception:
+                gws_authed = False
+    forms_inbox_ok = False
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8197/health", timeout=1.5) as resp:
+            forms_inbox_ok = resp.status == 200
+    except Exception:
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:8197/api/sites", timeout=1.5) as resp:
+                forms_inbox_ok = resp.status == 200
+        except Exception:
+            forms_inbox_ok = False
     colab_config = (Path.home() / ".config" / "colab-cli").exists() or bool(shutil.which("colab"))
     agy_ready = bool(shutil.which("agy"))
 
@@ -344,6 +354,12 @@ def run_doctor(force_refresh: bool = False) -> dict[str, Any]:
             "label": "Google Colab CLI / MCP",
             "ready": colab_config,
             "fix": "Run `colab login` or invoke `colab-mcp` browser connection",
+        },
+        {
+            "id": "foundfast-leads",
+            "label": "FoundFast Leads Bridge (netlify-forms-inbox :8197)",
+            "ready": forms_inbox_ok,
+            "fix": "Start `netlify-inbox serve --port 8197` to stream live foundfast.online leads",
         },
     ]
 
