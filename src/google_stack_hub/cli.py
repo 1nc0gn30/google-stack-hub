@@ -13,11 +13,14 @@ from .pr_desk import BRAND_EXPERT_BIOS, PR_PLATFORMS, PRStore, draft_journalist_
 from .pr_autopilot import (
     MAIL_PROVIDER_PRESETS,
     PRAutopilotStore,
+    compose_in_thunderbird,
+    find_thunderbird_inboxes,
     install_pr_timer,
     load_mail_config,
     save_mail_config,
     scan_imap_digests,
     scan_raw_digest,
+    scan_thunderbird_digests,
     send_pr_pitch,
     test_mail_connection,
 )
@@ -205,13 +208,20 @@ def main(argv: list[str] | None = None) -> int:
 
     pr_sub.add_parser("mail-test", help="Test configured IMAP & SMTP credentials")
 
-    p_prsc = pr_sub.add_parser("scan", help="Scan SOS & HARO digests from IMAP inbox or local file, score relevance, and draft replies")
+    p_prsc = pr_sub.add_parser("scan", help="Scan SOS & HARO digests from Thunderbird, IMAP inbox, or local file, score relevance, and draft replies")
+    p_prsc.add_argument("--auto", action="store_true", help="Auto-select IMAP if configured, otherwise scan local Thunderbird INBOX")
+    p_prsc.add_argument("--thunderbird", action="store_true", help="Scan local Thunderbird synced IMAP INBOX mbox")
     p_prsc.add_argument("--imap", action="store_true", help="Scan configured IMAP inbox")
-    p_prsc.add_argument("--file", default="", help="Scan a local .eml or .txt digest file instead of IMAP")
+    p_prsc.add_argument("--file", default="", help="Scan a local .eml or .txt digest file instead")
     p_prsc.add_argument("--platform", default="", help="Optional hint: sos | haro | b2bwriter")
     p_prsc.add_argument("--since-days", type=int, default=2, help="IMAP lookback window in days (default 2)")
     p_prsc.add_argument("--min-score", type=int, default=55, help="Minimum relevance score 0-100 (default 55)")
     p_prsc.add_argument("--notify-signal", action="store_true", help="Push high-match alerts to Signal bridge (:8768)")
+
+    p_prcmp = pr_sub.add_parser("compose", help="Open a pre-filled pitch draft in Neal's running Thunderbird compose window")
+    p_prcmp.add_argument("id", type=int, help="Query ID from `google-stack pr queue`")
+    p_prcmp.add_argument("--subject", default=None)
+    p_prcmp.add_argument("--body", default=None)
 
     p_prq = pr_sub.add_parser("queue", help="List scored & drafted journalist queries awaiting review or already sent")
     p_prq.add_argument("--status", default="", help="draft_ready | sent | skipped | dismissed")
@@ -451,6 +461,11 @@ def main(argv: list[str] | None = None) -> int:
                     min_score=args.min_score,
                     notify_signal=args.notify_signal,
                 )
+            elif args.thunderbird or (not args.imap and (args.auto or not load_mail_config(mask_secret=True).get("configured")) and find_thunderbird_inboxes()):
+                res = scan_thunderbird_digests(
+                    min_score=args.min_score,
+                    notify_signal=args.notify_signal,
+                )
             else:
                 res = scan_imap_digests(
                     since_days=args.since_days,
@@ -506,6 +521,14 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(f"[OK] Sent PR pitch for Query #{res['query_id']} -> {res['to']} (logged as Pitch #{res['pitch_id']})")
             return 0
+        if pcmd == "compose":
+            res = compose_in_thunderbird(
+                query_id=args.id,
+                custom_subject=args.subject,
+                custom_body=args.body,
+            )
+            print(json.dumps(res, indent=2) if args.as_json else (f"[OK] Opened Thunderbird compose for Query #{res['query_id']} -> {res['to']}" if res.get("ok") else f"[ERR] {res.get('error')}"))
+            return 0 if res.get("ok") else 1
         if pcmd == "dismiss":
             ap_store = PRAutopilotStore()
             rec = ap_store.mark_status(args.id, "dismissed")

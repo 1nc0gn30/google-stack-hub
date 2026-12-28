@@ -15,11 +15,14 @@ from .pr_desk import BRAND_EXPERT_BIOS, PR_PLATFORMS, PRStore, draft_journalist_
 from .pr_autopilot import (
     MAIL_PROVIDER_PRESETS,
     PRAutopilotStore,
+    compose_in_thunderbird,
+    find_thunderbird_inboxes,
     install_pr_timer,
     load_mail_config,
     save_mail_config,
     scan_imap_digests,
     scan_raw_digest,
+    scan_thunderbird_digests,
     send_pr_pitch,
     test_mail_connection,
 )
@@ -107,11 +110,13 @@ def make_handler(store: StackStore):
             if path == "/api/pr/overview":
                 pr_store = PRStore()
                 ap_store = PRAutopilotStore()
+                tb_boxes = [str(p) for p in find_thunderbird_inboxes()]
                 return self._send_json({
                     "ok": True,
                     "platforms": PR_PLATFORMS,
                     "bios": BRAND_EXPERT_BIOS,
                     "mail": load_mail_config(mask_secret=True),
+                    "thunderbird_inboxes": tb_boxes,
                     "mail_presets": MAIL_PROVIDER_PRESETS,
                     "queue": ap_store.list_queries(limit=40),
                     **pr_store.list_pitches(),
@@ -222,10 +227,16 @@ def make_handler(store: StackStore):
                     raw_text = str(body.get("raw_text", "") or "").strip()
                     min_score = int(body.get("min_score", 55) or 55)
                     notify_sig = bool(body.get("notify_signal", False))
+                    source = str(body.get("source", "auto") or "auto").lower()
                     if raw_text:
                         res = scan_raw_digest(
                             raw_text=raw_text,
                             platform_hint=str(body.get("platform", "")),
+                            min_score=min_score,
+                            notify_signal=notify_sig,
+                        )
+                    elif source == "thunderbird" or (source == "auto" and not load_mail_config(mask_secret=True).get("configured") and find_thunderbird_inboxes()):
+                        res = scan_thunderbird_digests(
                             min_score=min_score,
                             notify_signal=notify_sig,
                         )
@@ -235,6 +246,13 @@ def make_handler(store: StackStore):
                             min_score=min_score,
                             notify_signal=notify_sig,
                         )
+                    return self._send_json(res, status=200 if res.get("ok") else 400)
+                if path == "/api/pr/compose":
+                    res = compose_in_thunderbird(
+                        query_id=int(body.get("query_id", 0)),
+                        custom_subject=body.get("subject"),
+                        custom_body=body.get("body"),
+                    )
                     return self._send_json(res, status=200 if res.get("ok") else 400)
                 if path == "/api/pr/send":
                     res = send_pr_pitch(

@@ -792,6 +792,115 @@ def scan_raw_digest(
     return res
 
 
+def find_thunderbird_inboxes() -> list[Path]:
+    """Locate local Thunderbird synced IMAP INBOX mbox files (most recently modified first)."""
+    candidates: list[Path] = []
+    for base in (Path.home() / ".config" / "thunderbird", Path.home() / ".thunderbird"):
+        if base.is_dir():
+            candidates.extend(p for p in base.glob("*/ImapMail/*/INBOX") if p.is_file() and p.stat().st_size > 0)
+    candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return candidates
+
+
+def scan_thunderbird_digests(
+    tail_mb: int = 8,
+    min_score: int = 55,
+    notify_signal: bool = False,
+) -> dict[str, Any]:
+    """Fast tail-scan of local Thunderbird synced IMAP INBOX mbox files for SOS & HARO digests."""
+    inboxes = find_thunderbird_inboxes()
+    if not inboxes:
+        return {"ok": False, "error": "No Thunderbird ImapMail INBOX found in ~/.config/thunderbird or ~/.thunderbird."}
+
+    # Scan the most recently updated INBOX (deduplicated by email server dir)
+    inbox = inboxes[0]
+    sz = inbox.stat().st_size
+    read_bytes = min(sz, max(1, tail_mb) * 1024 * 1024)
+    with open(inbox, "rb") as f:
+        f.seek(max(0, sz - read_bytes))
+        tail = f.read()
+
+    starts = [m.start() for m in re.finditer(rb"(?m)^From ", tail)]
+    emails_checked = 0
+    digests_found = 0
+    all_items: list[dict[str, Any]] = []
+
+    for idx, pos in enumerate(starts):
+        end = starts[idx + 1] if idx + 1 < len(starts) else len(tail)
+        raw = tail[pos:end]
+        # Strip the mbox 'From ...' envelope line
+        nl = raw.find(b"\n")
+        if nl == -1:
+            continue
+        msg = email.message_from_bytes(raw[nl + 1 :])
+        emails_checked += 1
+        sender = _decode_mime_header(msg.get("From", ""))
+        subject = _decode_mime_header(msg.get("Subject", ""))
+        probe = f"{sender} {subject}".lower()
+        if not any(
+            tok in probe
+            for tok in ("sourceofsources", "source of sources", "helpareporter", "haro", "featured.com", "helpab2bwriter", "qwoted")
+        ):
+            continue
+        # Skip welcome / verification / unsubscribe system notices (only parse real query digests)
+        if any(skip in subject.lower() for skip in ("verify your email", "welcome to sos", "welcome to haro", "confirm your")):
+            continue
+        digests_found += 1
+        body = _extract_email_body(msg)
+        items = parse_digest_text(body, email_subject=subject, email_sender=sender)
+        all_items.extend(items)
+
+    store = PRAutopilotStore()
+    res = store.ingest_queries(all_items, min_score=min_score)
+    res["source"] = "thunderbird"
+    res["inbox_path"] = str(inbox)
+    res["emails_checked"] = emails_checked
+    res["digests_found"] = digests_found
+    if notify_signal and res.get("matched"):
+        res["signal_delivery"] = notify_matched_queries_signal(res["matched"])
+    return res
+
+
+def compose_in_thunderbird(
+    query_id: int,
+    custom_subject: str | None = None,
+    custom_body: str | None = None,
+) -> dict[str, Any]:
+    """Open a pre-filled compose window in Neal's running Thunderbird for 1-click human review & send."""
+    store = PRAutopilotStore()
+    q = store.get_query(query_id)
+    if not q:
+        return {"ok": False, "error": f"PR query #{query_id} not found."}
+    if not q.get("reply_email"):
+        return {"ok": False, "error": f"PR query #{query_id} has no reply email."}
+
+    tb_bin = Path.home() / "Desktop" / "thunderbird" / "thunderbird"
+    cmd_bin = str(tb_bin) if tb_bin.is_file() else "thunderbird"
+    subject = _scrub_cliches((custom_subject or q.get("draft_subject") or f"Source for {q['summary'][:60]}").strip())
+    body = _scrub_cliches((custom_body or q.get("draft_body") or "").strip())
+
+    drafts_dir = Path.home() / ".local" / "share" / "google-stack-hub" / "pr-drafts"
+    drafts_dir.mkdir(parents=True, exist_ok=True)
+    body_file = drafts_dir / f"pr-query-{query_id}.txt"
+    body_file.write_text(body, encoding="utf-8")
+
+    safe_to = q["reply_email"].replace("'", "")
+    safe_subj = subject.replace("'", "")
+    compose_arg = f"to='{safe_to}',subject='{safe_subj}',message='{body_file}'"
+    env = dict(os.environ)
+    env.setdefault("DISPLAY", ":0")
+    env.setdefault("WAYLAND_DISPLAY", "wayland-0")
+    subprocess.Popen([cmd_bin, "-compose", compose_arg], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {
+        "ok": True,
+        "query_id": query_id,
+        "to": q["reply_email"],
+        "subject": subject,
+        "body_file": str(body_file),
+        "launcher": cmd_bin,
+    }
+
+
 def scan_imap_digests(
     since_days: int = 2,
     min_score: int = 0,
@@ -981,7 +1090,7 @@ def install_pr_timer(enable: bool = True) -> dict[str, Any]:
         "After=network-online.target\n\n"
         "[Service]\n"
         "Type=oneshot\n"
-        f"ExecStart={bin_path} pr scan --imap --notify-signal --json\n"
+        f"ExecStart={bin_path} --json pr scan --auto --notify-signal\n"
     )
     timer_text = (
         "[Unit]\n"
