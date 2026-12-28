@@ -46,7 +46,7 @@ BRAND_PROFILES: dict[str, dict[str, str]] = {
         "name": "FoundFast",
         "subtitle": "Website Speed, Search Console & AI Visibility Audit",
         "offer_url": "https://foundfast.online",
-        "contact_line": "CALL / TEXT: (948) 204-7987 &nbsp;&bull;&nbsp; foundfast.online &nbsp;&bull;&nbsp; Nationwide US",
+        "contact_line": "contact@foundfast.online &nbsp;&bull;&nbsp; (948) 204-7987 &nbsp;&bull;&nbsp; foundfast.online &nbsp;&bull;&nbsp; @foundfastonline",
         "foot_left": "FOUNDFAST &bull; LOAD IN MILLISECONDS. GET CITED BY EVERY AI. &bull; NATIONWIDE US",
         "foot_left_p2": "FOUNDFAST ENGINEERING &bull; ZERO MONTHLY RETAINERS &bull; 100% CODE OWNERSHIP",
     },

@@ -68,6 +68,9 @@ BRAND_EXPERT_BIOS: dict[str, dict[str, Any]] = {
         "spokesperson": "FoundFast Lead Performance Engineer",
         "title": "Founder & Web Performance Engineer, FoundFast",
         "url": "https://foundfast.online",
+        "email": "press@foundfast.online",
+        "contact_email": "contact@foundfast.online",
+        "instagram": "https://instagram.com/foundfastonline",
         "proof_stats": [
             "Audited 240+ active US business websites across 38+ states (4.9/5 rating).",
             "2026 live US small-business crawl benchmark: 84% ship zero FAQPage schema, 56% lack LocalBusiness JSON-LD, 60% have weak/truncated titles or meta descriptions, and median mobile server TTFB drags at 484ms.",
@@ -290,6 +293,7 @@ def draft_journalist_pitch(
         f"Best,\n"
         f"{profile['title']}\n"
         f"{profile['url']}\n"
+        + (f"{profile['email']}\n" if profile.get("email") else "")
     )
 
     return {
