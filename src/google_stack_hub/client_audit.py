@@ -59,7 +59,7 @@ BRAND_PROFILES: dict[str, dict[str, str]] = {
         "id": "foundfast",
         "mark": "FF",
         "name": "FoundFast",
-        "subtitle": "Website Speed, Search Console & AI Visibility Audit",
+        "subtitle": "Public Site Speed & AI Visibility Snapshot",
         "offer_url": "https://foundfast.online",
         "contact_line": "contact@foundfast.online &nbsp;&bull;&nbsp; (948) 204-7987 &nbsp;&bull;&nbsp; foundfast.online &nbsp;&bull;&nbsp; @foundfastonline",
         "foot_left": "FOUNDFAST &bull; LOAD IN MILLISECONDS. GET CITED BY EVERY AI. &bull; NATIONWIDE US",
@@ -737,7 +737,7 @@ def build_roadmap(crawl: dict[str, Any], lh: dict[str, Any], gsc: dict[str, Any]
         items.append({
             "priority": "P2",
             "area": "GEO Mining",
-            "action": "Connect read-only Google Search Console access to run the ^(\\S+\\s+){7,}\\S+$ AI prompt regex and harvest 0-click buyer questions.",
+            "action": "Connect read-only Google Search Console access to extract 8+ word AI buyer questions your site already ranks for with 0 clicks.",
         })
 
     items.append({
@@ -887,10 +887,10 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
     elif not comp_section:
         gsc_section = f"""
         <div class="card">
-          <div class="card-kicker">PHASE 1 SEARCH CONSOLE GEO PROTOCOL &bull; REGEX ^(\\S+\\s+){{7,}}\\S+$</div>
+          <div class="card-kicker">PHASE 1 SEARCH CONSOLE GEO PROTOCOL &bull; 8+ WORD BUYER PROMPTS</div>
           <h3>How We Unlock Your Hidden AI Search &amp; 0-Click Buyer Questions</h3>
           <p class="body-copy">
-            Grant read-only Google Search Console viewer access (zero passwords required) and we run our custom regex filter (<code>^(\\S+\\s+){{7,}}\\S+$</code>) across 90–180 days of search telemetry to harvest every 8+ word buyer question your site already ranks for with 0 clicks — then inject direct 2–3 sentence answers and synced <code>FAQPage</code> JSON-LD onto each page.
+            Grant read-only Google Search Console viewer access (zero passwords required) and we filter 90–180 days of search telemetry to harvest every 8+ word buyer question your site already ranks for with 0 clicks — then inject direct 2–3 sentence answers and synced <code>FAQPage</code> JSON-LD onto each page.
           </p>
           <div class="mini-grid">
             <div class="mini-box"><strong>Current Homepage Title ({crawl['title_len']} chars)</strong><span>{html.escape(crawl['title'] or 'Missing <title> tag')}</span></div>
@@ -1119,7 +1119,7 @@ def _render_html(report: dict[str, Any], brand: str = "foundfast", offer_url_ove
       <div class="offer-band">
         <div class="offer-left">
           <div class="offer-eyebrow">100% Audit Credit Guarantee &bull; Zero Monthly Retainers</div>
-          <h4>Want Every Fix Implemented Live? $495 Sprint ($346 After Credit)</h4>
+          <h4>Want Every Fix Implemented Live? $495 Fixed Sprint (or $149 Full Blueprint Audit, Credited Toward Sprint)</h4>
           <p>
             Hand this roadmap straight to your developer — or apply 100% of your $149 Audit fee toward our Done-For-You Speed &amp; Search Sprint within 30 days. We engineer 90–100 Mobile Lighthouse scores, deploy Schema.org @graph &amp; /llms.txt, fan out to Google + Bing/ChatGPT IndexNow, and deliver a verified Before/After Proof PDF.
           </p>

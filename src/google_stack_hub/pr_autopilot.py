@@ -131,19 +131,38 @@ BRAND_KEYWORDS: dict[str, list[tuple[str, int]]] = {
         ("open source ai", 24),
         ("open-source ai", 24),
         ("ai coding agent", 24),
+        ("coding agent", 24),
+        ("computer control", 28),
+        ("computer-use", 28),
+        ("computer use", 24),
+        ("prompt injection", 28),
+        ("ai safety", 22),
+        ("ai security", 24),
+        ("llm security", 24),
+        ("agent governance", 26),
+        ("agentic", 20),
+        ("autonomous agent", 24),
+        ("desktop automation", 24),
+        ("human-in-the-loop", 24),
+        ("cyber attack", 22),
+        ("cyber attacks", 22),
         ("ai tools", 18),
         ("developer tools", 22),
+        ("developer experience", 22),
+        ("devrel", 22),
         ("developer productivity", 20),
-        ("mcp server", 24),
-        ("model context protocol", 24),
+        ("mcp server", 26),
+        ("model context protocol", 26),
+        ("mcp", 18),
         ("linux", 20),
-        ("cybersecurity", 20),
+        ("cybersecurity", 22),
         ("privacy", 18),
         ("offline app", 22),
         ("android", 16),
         ("self-hosted", 22),
         ("ai workflow", 20),
-        ("ai agent", 20),
+        ("ai agent", 24),
+        ("ai agents", 24),
         ("solo founder", 22),
         ("bootstrapped", 20),
         ("indie hacker", 20),
@@ -244,7 +263,7 @@ def load_mail_config(mask_secret: bool = False) -> dict[str, Any]:
         "smtp_port": int(data.get("smtp_port", 465)),
         "smtp_ssl": bool(data.get("smtp_ssl", True)),
         "daily_send_cap": int(data.get("daily_send_cap", 6)),
-        "min_score": int(data.get("min_score", 55)),
+        "min_score": int(data.get("min_score", 35)),
     }
     if not mask_secret:
         cfg["password"] = data.get("password", "")
@@ -265,7 +284,7 @@ def save_mail_config(
     smtp_port: int = 0,
     smtp_ssl: bool | None = None,
     daily_send_cap: int = 6,
-    min_score: int = 55,
+    min_score: int = 35,
 ) -> dict[str, Any]:
     preset = MAIL_PROVIDER_PRESETS.get(provider.lower(), {})
     final_imap_host = imap_host.strip() or preset.get("imap_host", "")
@@ -293,7 +312,7 @@ def save_mail_config(
         "smtp_port": final_smtp_port,
         "smtp_ssl": final_smtp_ssl,
         "daily_send_cap": max(1, min(int(daily_send_cap), 20)),
-        "min_score": max(30, min(int(min_score), 95)),
+        "min_score": max(20, min(int(min_score), 95)),
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
     MAIL_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -455,7 +474,13 @@ def parse_digest_text(
     return parsed
 
 
-def score_query_relevance(item: dict[str, Any]) -> dict[str, Any]:
+TIER1_OUTLET_RE = re.compile(
+    r"\b(communications of the acm|cacm\.acm\.org|ieee|techcrunch|wired|ars technica|the verge|forbes|fast company|venturebeat|zdnet|infoq|the new stack|dark reading|bleepingcomputer|krebs|reuters|bloomberg|yonhap|cnbc|wsj|wall street journal|mit technology review)\b",
+    re.I,
+)
+
+
+def score_query_relevance(item: dict[str, Any], min_score: int = 35) -> dict[str, Any]:
     """Score a parsed journalist query (0-100) across our 4 brands with strict anti-spam guards."""
     text = " ".join(
         [
@@ -465,6 +490,7 @@ def score_query_relevance(item: dict[str, Any]) -> dict[str, Any]:
             item.get("requirements", ""),
         ]
     ).lower()
+    outlet_text = f"{item.get('outlet', '')} {item.get('summary', '')}"
 
     # Check hard disqualifiers first (protects SOS zero-tolerance ban rule)
     for pat, reason in DISQUALIFIER_PATTERNS:
@@ -488,8 +514,12 @@ def score_query_relevance(item: dict[str, Any]) -> dict[str, Any]:
                 score += weight
                 hits.append(kw)
         # Bonus if query asks for founder / engineer / agency / expert with real data
-        if score > 0 and re.search(r"\b(founder|engineer|seo|agency|expert|small business|data|study|benchmark)\b", text):
+        if score > 0 and re.search(r"\b(founder|engineer|seo|agency|expert|experts|researcher|specialist|small business|data|study|benchmark)\b", text):
             score += 10
+        # Tier-1 authority outlet bonus when topic already matches
+        if score > 0 and TIER1_OUTLET_RE.search(outlet_text):
+            score += 15
+            hits.append("tier1_outlet")
         score = min(100, score)
         if score > best_score:
             best_score = score
@@ -500,7 +530,7 @@ def score_query_relevance(item: dict[str, Any]) -> dict[str, Any]:
         "score": best_score,
         "brand": best_brand if best_score > 0 else "none",
         "matched_keywords": best_hits[:8],
-        "disqualified_reason": "" if best_score >= 55 else "below_relevance_threshold",
+        "disqualified_reason": "" if best_score >= min_score else ("review_queue" if best_score >= 25 else "below_relevance_threshold"),
     }
 
 
@@ -554,12 +584,13 @@ class PRAutopilotStore:
     def ingest_queries(
         self,
         items: list[dict[str, Any]],
-        min_score: int = 55,
+        min_score: int = 35,
     ) -> dict[str, Any]:
         now = datetime.now(timezone.utc).isoformat()
         inserted = 0
         duplicates = 0
         matched: list[dict[str, Any]] = []
+        review_queued: list[dict[str, Any]] = []
         skipped = 0
 
         with self._connect() as con:
@@ -570,14 +601,21 @@ class PRAutopilotStore:
                     duplicates += 1
                     continue
 
-                scoring = score_query_relevance(item)
+                scoring = score_query_relevance(item, min_score=min_score)
                 score = int(scoring["score"])
-                brand = scoring["brand"] if score >= min_score else "none"
-                status = "draft_ready" if score >= min_score else "skipped"
+                if score >= min_score:
+                    brand = scoring["brand"]
+                    status = "draft_ready"
+                elif score >= 25:
+                    brand = scoring["brand"]
+                    status = "review_queue"
+                else:
+                    brand = "none"
+                    status = "skipped"
                 draft_subject = ""
                 draft_body = ""
 
-                if status == "draft_ready":
+                if status in ("draft_ready", "review_queue"):
                     draft = draft_journalist_pitch(
                         query=f"{item.get('summary','')}\n{item.get('query_body','')}",
                         brand=brand,
@@ -626,6 +664,10 @@ class PRAutopilotStore:
                     row = con.execute("SELECT * FROM pr_queries WHERE id = ?", (qid,)).fetchone()
                     if row:
                         matched.append(dict(row))
+                elif status == "review_queue":
+                    row = con.execute("SELECT * FROM pr_queries WHERE id = ?", (qid,)).fetchone()
+                    if row:
+                        review_queued.append(dict(row))
 
         return {
             "ok": True,
@@ -633,10 +675,68 @@ class PRAutopilotStore:
             "inserted": inserted,
             "duplicates": duplicates,
             "matched_count": len(matched),
+            "review_queue_count": len(review_queued),
             "skipped_count": skipped,
             "min_score": min_score,
             "matched": matched,
+            "review_queued": review_queued,
         }
+
+    def rescore_non_sent(self, min_score: int = 35) -> dict[str, Any]:
+        """Re-score existing skipped/review_queue queries after keyword or threshold upgrades."""
+        now = datetime.now(timezone.utc).isoformat()
+        promoted: list[dict[str, Any]] = []
+        with self._connect() as con:
+            rows = con.execute(
+                "SELECT * FROM pr_queries WHERE status IN ('skipped', 'review_queue')"
+            ).fetchall()
+            for r in rows:
+                item = dict(r)
+                scoring = score_query_relevance(item, min_score=min_score)
+                score = int(scoring["score"])
+                if score >= min_score:
+                    brand = scoring["brand"]
+                    status = "draft_ready"
+                elif score >= 25:
+                    brand = scoring["brand"]
+                    status = "review_queue"
+                else:
+                    brand = "none"
+                    status = "skipped"
+                draft_subject = item.get("draft_subject", "")
+                draft_body = item.get("draft_body", "")
+                if status in ("draft_ready", "review_queue") and not draft_body:
+                    draft = draft_journalist_pitch(
+                        query=f"{item.get('summary','')}\n{item.get('query_body','')}",
+                        brand=brand,
+                        platform=item.get("platform", "sos"),
+                        journalist=item.get("journalist", ""),
+                        outlet=item.get("outlet", ""),
+                    )
+                    draft_subject = _scrub_cliches(draft["subject"])
+                    draft_body = _scrub_cliches(draft["pitch_text"])
+                con.execute(
+                    """
+                    UPDATE pr_queries
+                    SET brand=?, score=?, matched_keywords=?, disqualified_reason=?,
+                        draft_subject=?, draft_body=?, status=?, updated_at=?
+                    WHERE id=?
+                    """,
+                    (
+                        brand,
+                        score,
+                        ", ".join(scoring.get("matched_keywords", [])),
+                        scoring.get("disqualified_reason", ""),
+                        draft_subject,
+                        draft_body,
+                        status,
+                        now,
+                        item["id"],
+                    ),
+                )
+                if status in ("draft_ready", "review_queue"):
+                    promoted.append({"id": item["id"], "status": status, "score": score, "brand": brand, "outlet": item["outlet"], "summary": item["summary"]})
+        return {"ok": True, "rescored": len(rows), "promoted_count": len(promoted), "promoted": promoted}
 
     def list_queries(self, status: str = "", min_score: int = 0, limit: int = 40) -> dict[str, Any]:
         clauses = []
@@ -781,7 +881,7 @@ def notify_matched_queries_signal(matched: list[dict[str, Any]]) -> dict[str, An
 def scan_raw_digest(
     raw_text: str,
     platform_hint: str = "",
-    min_score: int = 55,
+    min_score: int = 35,
     notify_signal: bool = False,
 ) -> dict[str, Any]:
     items = parse_digest_text(raw_text, platform_hint=platform_hint)
@@ -804,7 +904,7 @@ def find_thunderbird_inboxes() -> list[Path]:
 
 def scan_thunderbird_digests(
     tail_mb: int = 8,
-    min_score: int = 55,
+    min_score: int = 35,
     notify_signal: bool = False,
 ) -> dict[str, Any]:
     """Fast tail-scan of local Thunderbird synced IMAP INBOX mbox files for SOS & HARO digests."""
@@ -913,7 +1013,7 @@ def scan_imap_digests(
             "error": "PR mailbox not configured. Run `google-stack pr mail-config` first.",
             "setup_cmd": "google-stack pr mail-config --provider gmail --email your@gmail.com --password '<app-password>'",
         }
-    threshold = min_score or int(cfg.get("min_score", 55))
+    threshold = min_score or int(cfg.get("min_score", 35))
     since_str = (datetime.now(timezone.utc) - timedelta(days=max(1, since_days))).strftime("%d-%b-%Y")
 
     imap = imaplib.IMAP4_SSL(cfg["imap_host"], cfg["imap_port"], timeout=20)
@@ -988,7 +1088,7 @@ def send_pr_pitch(
         return {"ok": False, "error": f"PR query #{query_id} was already sent at {q['sent_at']}."}
     if not q.get("reply_email"):
         return {"ok": False, "error": f"PR query #{query_id} has no journalist reply email parsed."}
-    if q.get("score", 0) < 50:
+    if q.get("score", 0) < 35:
         return {"ok": False, "error": f"Refusing to send low-relevance query #{query_id} (score {q['score']}/100) to protect SOS/HARO standing."}
 
     cfg = load_mail_config(mask_secret=False)
